@@ -1,0 +1,35 @@
+<div class="modal-header douane-modal-header">
+  <h4 class="modal-title">
+    <i class="ri-qr-scan-2-line me-2"></i>Résultat du scan QR Code
+  </h4>
+  <button type="button" class="btn-close btn-close-white" aria-label="Fermer" (click)="activeModal.dismiss('Cross click')"></button>
+</div>
+<div class="modal-body douane-modal-body">
+  <div *ngIf="isJsonObject(); else simpleText">
+    <h5 class="mb-3">Données structurées détectées</h5>
+    <div class="table-responsive">
+      <table class="table table-striped mb-0">
+        <thead>
+          <tr>
+            <th>Clé</th>
+            <th>Valeur</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of parseResult() | keyvalue">
+            <td>{{ item.key }}</td>
+            <td>{{ item.value }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <ng-template #simpleText>
+    <p class="mb-0">{{ qrResult }}</p>
+  </ng-template>
+</div>
+<div class="modal-footer douane-modal-footer">
+  <button type="button" class="btn btn-secondary btn-sm" (click)="activeModal.close('Close click')">
+    <i class="ri-close-line me-1"></i>Fermer
+  </button>
+</div>

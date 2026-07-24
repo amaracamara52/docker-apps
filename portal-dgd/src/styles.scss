@@ -1,0 +1,66 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap');
+
+:root {
+  --dgd-navy: #0d2137;
+  --dgd-gold: #c9a227;
+  --dgd-green: #009460;
+  --text-muted: #6c757d;
+  --border: #dee2e6;
+  --bg-muted: #f0f2f5;
+  --shadow-sm: 0 1px 3px rgba(13, 33, 55, 0.08);
+  --shadow-md: 0 4px 16px rgba(13, 33, 55, 0.12);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  color: #212529;
+  background: var(--bg-muted);
+  -webkit-font-smoothing: antialiased;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1.15rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.btn--primary {
+  background: var(--dgd-gold);
+  color: var(--dgd-navy);
+
+  &:hover {
+    background: #d4ad2e;
+  }
+}
+
+.btn--ghost {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}

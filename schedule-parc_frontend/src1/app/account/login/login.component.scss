@@ -1,0 +1,596 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+// Variables CSS
+:root {
+  --primary-color: #0d6efd;
+  --primary-dark: #0b5ed7;
+  --secondary-color: #6c757d;
+  --success-color: #198754;
+  --danger-color: #dc3545;
+  --warning-color: #ffc107;
+  --info-color: #0dcaf0;
+  --light-color: #f8f9fa;
+  --dark-color: #212529;
+  --white: #ffffff;
+  --border-radius: 0.5rem;
+  --box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  --box-shadow-lg: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+  --transition: all 0.3s ease;
+}
+
+// Reset et base
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+// Container principal
+.login-container {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+// Background avec dégradé
+.login-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+ // background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+ background: white;
+  z-index: 1;
+  
+  .bg-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.1);
+  }
+  
+  .shape {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 120px;
+    z-index: 2;
+    
+    svg {
+      width: 100%;
+      height: 100%;
+      fill: var(--white);
+    }
+  }
+}
+
+// Contenu principal
+.login-content {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+}
+
+// Section gauche - Branding (Desktop)
+.login-left-section {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+  backdrop-filter: blur(10px);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+}
+
+.login-branding {
+  text-align: center;
+  color: var(--white);
+  max-width: 500px;
+  
+  .brand-logo {
+    margin-bottom: 2rem;
+    
+    .brand-image {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+    }
+  }
+  
+  .brand-content {
+    .brand-title {
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .brand-subtitle {
+      font-size: 1.25rem;
+      font-weight: 400;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+    }
+    
+    .brand-features {
+      text-align: left;
+      
+      .feature-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+        
+        i {
+          color: var(--success-color);
+          margin-right: 0.75rem;
+          font-size: 1.2rem;
+        }
+        
+        span {
+          font-weight: 500;
+        }
+      }
+    }
+  }
+}
+
+// Section droite - Formulaire
+.login-right-section {
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  min-height: 100vh;
+}
+
+.login-form-container {
+  width: 100%;
+  max-width: 450px;
+}
+
+.login-form-wrapper {
+  .mobile-logo {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    margin-bottom: 1rem;
+  }
+  
+  .mobile-title {
+    color: var(--primary-color);
+    font-weight: 700;
+    margin-bottom: 0;
+  }
+}
+
+// Carte du formulaire
+.login-form-card {
+  background: var(--white);
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow-lg);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  
+  .card-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    color: var(--white);
+    padding: 2rem;
+    text-align: center;
+    border: none;
+    
+    .card-title {
+      font-size: 1.75rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      
+      i {
+        font-size: 1.5rem;
+      }
+    }
+    
+    .card-subtitle {
+      font-size: 1rem;
+      opacity: 0.9;
+      margin-bottom: 0;
+    }
+  }
+  
+  .card-body {
+    padding: 2rem;
+  }
+}
+
+// Formulaire
+.login-form {
+  .form-group {
+    margin-bottom: 1.5rem;
+    
+    .form-label {
+      font-weight: 600;
+      color: var(--dark-color);
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+      
+      i {
+        color: var(--primary-color);
+      }
+    }
+    
+    .input-group {
+      .input-group-text {
+        background: var(--light-color);
+        border: 1px solid #ced4da;
+        border-right: none;
+        color: var(--secondary-color);
+        
+        i {
+          font-size: 1.1rem;
+        }
+      }
+      
+      .form-control {
+        border: 1px solid #ced4da;
+        border-left: none;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        transition: var(--transition);
+        
+        &:focus {
+          border-color: var(--primary-color);
+          box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+          z-index: 3;
+        }
+        
+        &::placeholder {
+          color: var(--secondary-color);
+          opacity: 0.7;
+        }
+      }
+      
+      .btn {
+        border: 1px solid #ced4da;
+        border-left: none;
+        background: var(--white);
+        color: var(--secondary-color);
+        transition: var(--transition);
+        
+        &:hover {
+          background: var(--light-color);
+          color: var(--primary-color);
+        }
+        
+        &:focus {
+          box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        }
+      }
+    }
+    
+    .forgot-password-link {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: var(--transition);
+      
+      &:hover {
+        color: var(--primary-dark);
+        text-decoration: underline;
+      }
+    }
+  }
+  
+  .form-check {
+    .form-check-input {
+      &:checked {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+      }
+      
+      &:focus {
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+      }
+    }
+    
+    .form-check-label {
+      color: var(--dark-color);
+      font-weight: 500;
+    }
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    border: none;
+    padding: 0.875rem 1.5rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+    
+    &:hover {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, #0a58ca 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+    }
+    
+    &:active {
+      transform: translateY(0);
+    }
+    
+    &:disabled {
+      opacity: 0.6;
+      transform: none;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// Alertes
+.alert {
+  border: none;
+  border-radius: var(--border-radius);
+  font-weight: 500;
+  padding: 1rem;
+  
+  &.alert-danger {
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c2c7 100%);
+    color: #721c24;
+    border-left: 4px solid var(--danger-color);
+  }
+}
+
+// Footer
+.login-footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e9ecef;
+  
+  p {
+    font-size: 0.9rem;
+    color: var(--secondary-color);
+  }
+}
+
+// Responsive Design
+
+// Mobile (jusqu'à 767px)
+@media (max-width: 767.98px) {
+  .login-container {
+    min-height: 100vh;
+  }
+  
+  .login-content {
+    padding: 1rem;
+  }
+  
+  .login-right-section {
+    padding: 1rem;
+    min-height: 100vh;
+  }
+  
+  .login-form-container {
+    max-width: 100%;
+  }
+  
+  .login-form-card {
+    .card-header {
+      padding: 1.5rem;
+      
+      .card-title {
+        font-size: 1.5rem;
+      }
+    }
+    
+    .card-body {
+      padding: 1.5rem;
+    }
+  }
+  
+  .login-form {
+    .form-group {
+      margin-bottom: 1.25rem;
+      
+      .form-label {
+        font-size: 0.9rem;
+      }
+      
+      .input-group {
+        .form-control {
+          padding: 0.625rem 0.875rem;
+          font-size: 0.95rem;
+        }
+      }
+    }
+    
+    .btn-primary {
+      padding: 0.75rem 1.25rem;
+      font-size: 1rem;
+    }
+  }
+  
+  .login-footer {
+    margin-top: 1.5rem;
+    padding-top: 0.75rem;
+    
+    p {
+      font-size: 0.8rem;
+    }
+  }
+}
+
+// Tablette (768px à 991px)
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .login-left-section {
+    padding: 2rem;
+    
+    .login-branding {
+      .brand-content {
+        .brand-title {
+          font-size: 2.5rem;
+        }
+        
+        .brand-subtitle {
+          font-size: 1.1rem;
+        }
+      }
+    }
+  }
+  
+  .login-right-section {
+    padding: 1.5rem;
+  }
+  
+  .login-form-container {
+    max-width: 400px;
+  }
+}
+
+// Desktop (992px et plus)
+@media (min-width: 992px) {
+  .login-left-section {
+    padding: 4rem;
+  }
+  
+  .login-right-section {
+    padding: 3rem;
+  }
+  
+  .login-form-container {
+    max-width: 450px;
+  }
+}
+
+// Très petits écrans (jusqu'à 375px)
+@media (max-width: 375px) {
+  .login-form-card {
+    .card-header {
+      padding: 1.25rem;
+      
+      .card-title {
+        font-size: 1.25rem;
+      }
+      
+      .card-subtitle {
+        font-size: 0.9rem;
+      }
+    }
+    
+    .card-body {
+      padding: 1.25rem;
+    }
+  }
+  
+  .login-form {
+    .form-group {
+      margin-bottom: 1rem;
+      
+      .input-group {
+        .form-control {
+          padding: 0.5rem 0.75rem;
+          font-size: 0.9rem;
+        }
+      }
+    }
+    
+    .btn-primary {
+      padding: 0.625rem 1rem;
+      font-size: 0.95rem;
+    }
+  }
+}
+
+// Animations
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.login-form-card {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.login-branding {
+  animation: slideInRight 0.8s ease-out;
+}
+
+// États de focus améliorés
+.form-control:focus,
+.btn:focus,
+.form-check-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+// Améliorations d'accessibilité
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+// Mode sombre (optionnel)
+@media (prefers-color-scheme: dark) {
+  .login-right-section {
+    background: #1a1a1a;
+    color: var(--white);
+  }
+  
+  .login-form-card {
+    background: #2d2d2d;
+    border-color: #404040;
+    
+    .card-body {
+      color: var(--white);
+    }
+  }
+  
+  .form-control {
+    background: #3d3d3d;
+    border-color: #555;
+    color: var(--white);
+    
+    &::placeholder {
+      color: #aaa;
+    }
+  }
+  
+  .input-group-text {
+    background: #3d3d3d;
+    border-color: #555;
+    color: #aaa;
+  }
+}

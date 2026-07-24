@@ -1,0 +1,177 @@
+<div class="login-container">
+    <!-- Background avec dégradé -->
+    <div class="login-background">
+        <div class="bg-overlay"></div>
+        <div class="shape">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120">
+                <path d="M 0,36 C 144,53.6 432,123.2 720,124 C 1008,124.8 1296,56.8 1440,40L1440 140L0 140z"></path>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="login-content">
+        <div class="container-fluid h-100">
+            <div class="row h-100">
+                <!-- Section gauche - Image/Branding (Desktop) -->
+                <div class="col-lg-6 d-none d-lg-flex login-left-section">
+                    <div class="login-branding">
+                        <div class="brand-logo">
+                            <img src="assets/images/rdv/transportation.png" alt="Logo" class="brand-image">
+                        </div>
+                        <div class="brand-content">
+                            <h1 class="brand-title">SYREV</h1>
+                            <p class="brand-subtitle">Plateforme de gestion des réservations et appurements</p>
+                            <div class="brand-features">
+                                <div class="feature-item">
+                                    <i class="ri-check-line"></i>
+                                    <span>Gestion des conteneurs</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="ri-check-line"></i>
+                                    <span>Suivi des appurements</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="ri-check-line"></i>
+                                    <span>Interface intuitive</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section droite - Formulaire de connexion -->
+                <div class="col-lg-6 login-right-section">
+                    <div class="login-form-container">
+                        <div class="login-form-wrapper">
+                            <!-- En-tête mobile -->
+                            <div class="d-lg-none text-center mb-4">
+                                <img src="assets/images/rdv/transportation.png" alt="Logo" class="mobile-logo">
+                                <h3 class="mobile-title">SYREV</h3>
+                            </div>
+
+                            <!-- Formulaire de connexion -->
+                            <div class="login-form-card">
+                                <div class="card-header">
+                                    <h4 class="card-title">
+                                        <i class="ri-login-box-line me-2"></i>Connexion
+                                    </h4>
+                                    <p class="card-subtitle">Connectez-vous à votre compte</p>
+                                </div>
+
+                                <div class="card-body">
+                                    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+                                        <!-- Champ Email/Phone -->
+                                        <div class="form-group mb-3">
+                                            <label class="form-label" for="email">
+                                                <i class="ri-mail-line me-1"></i>Email ou Téléphone
+                                            </label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">
+                                                    <i class="ri-user-line"></i>
+                                                </span>
+                                                <input 
+                                                    type="text" 
+                                                    class="form-control" 
+                                                    id="email" 
+                                                    formControlName="email" 
+                                                    [ngClass]="{ 'is-invalid': submitted && f['email'].errors }" 
+                                                    placeholder="Saisir votre email ou téléphone" 
+                                                    (blur)="checkEmailOrPhone()" 
+                                                    required="true">
+                                            </div>
+                                            @if (submitted && f['email'].errors) {
+                                            <div class="invalid-feedback">
+                                                @if(f['email'].errors['required']){
+                                                <div>L'email ou téléphone est requis</div>}
+                                                @if(f['email'].errors['email']){
+                                                <div>L'email doit être valide</div>}
+                                            </div>
+                                            }
+                                        </div>
+
+                                        <!-- Champ Mot de passe -->
+                                        <div class="form-group mb-3">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <label class="form-label" for="password">
+                                                    <i class="ri-lock-line me-1"></i>Mot de passe
+                                                </label>
+                                                <a routerLink="/pass-reset/basic" class="forgot-password-link">
+                                                    Mot de passe oublié ?
+                                                </a>
+                                            </div>
+                                            <div class="input-group">
+                                                <span class="input-group-text">
+                                                    <i class="ri-lock-2-line"></i>
+                                                </span>
+                                                <input 
+                                                    [type]="fieldTextType ? 'text' : 'password'" 
+                                                    class="form-control" 
+                                                    placeholder="Saisir votre mot de passe" 
+                                                    id="password" 
+                                                    formControlName="password" 
+                                                    [ngClass]="{ 'is-invalid': submitted && f['password'].errors }" 
+                                                    required="true">
+                                                <button 
+                                                    class="btn btn-outline-secondary" 
+                                                    type="button" 
+                                                    (click)="toggleFieldTextType()"
+                                                    [attr.aria-label]="fieldTextType ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+                                                    <i class="ri-eye-line" *ngIf="!fieldTextType"></i>
+                                                    <i class="ri-eye-off-line" *ngIf="fieldTextType"></i>
+                                                </button>
+                                            </div>
+                                            @if (submitted && f['password'].errors) {
+                                            <div class="invalid-feedback">
+                                                @if(f['password'].errors['required']){
+                                                <span>Le mot de passe est requis</span>}
+                                            </div>
+                                            }
+                                        </div>
+
+                                        <!-- Checkbox Remember me -->
+                                        <div class="form-check mb-4">
+                                            <input class="form-check-input" type="checkbox" value="" id="remember-me">
+                                            <label class="form-check-label" for="remember-me">
+                                                Se souvenir de moi
+                                            </label>
+                                        </div>
+
+                                        <!-- Message d'erreur -->
+                                        <div *ngIf="message !== ''" class="alert alert-danger" role="alert">
+                                            <i class="ri-error-warning-line me-2"></i>{{ message }}
+                                        </div>
+
+                                        <!-- Bouton de connexion -->
+                                        <div class="d-grid">
+                                            <button 
+                                                class="btn btn-dark btn-lg" 
+                                                type="submit"
+                                                [disabled]="submitted && loginForm.invalid">
+                                                <i class="ri-login-box-line me-2"></i>
+                                                <span *ngIf="!submitted">Se connecter</span>
+                                                <span *ngIf="submitted">
+                                                    <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                                    Connexion...
+                                                </span>
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Footer -->
+                            <div class="login-footer text-center">
+                                <p class="text-muted mb-0">
+                                    &copy; {{ year }} Schedule Parc. Tous droits réservés.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<app-toasts aria-live="polite" aria-atomic="true"></app-toasts>

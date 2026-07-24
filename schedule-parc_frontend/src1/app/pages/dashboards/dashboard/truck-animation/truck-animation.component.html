@@ -1,0 +1,88 @@
+<!-- src/app/container-animation/container-animation.component.html -->
+<div class="animation-container mb-4">
+  <div class="row">
+    <div class="col-md-12">
+      <h5>Animation de Simulation des Camions</h5>
+      <p>Cette animation simule le chargement et le départ des camions avec des conteneurs.</p>
+      
+      <div class="btn-group mb-4">
+        <button class="btn btn-primary me-2" (click)="loadContainers()" [disabled]="animationInProgress">
+          Charger les Conteneurs
+        </button>
+        <button class="btn btn-success" (click)="startDeparture()" [disabled]="animationInProgress">
+          Démarrer le Départ
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="animation-stage">
+    <!-- Zone de chargement -->
+    <div class="loading-zone">
+      <div class="container-yard">
+        <div class="container-title">Zone de Conteneurs</div>
+        <div class="containers">
+          <div class="container-box container-20ft" *ngFor="let container of containers | slice:0:3">
+            <div *ngIf="container.type === '20ft' && container.status === 'waiting'" class="container-id">{{ container.id }}</div>
+          </div>
+          <div class="container-box container-40ft" *ngFor="let container of containers | slice:0:2">
+            <div *ngIf="container.type === '40ft' && container.status === 'waiting'" class="container-id">{{ container.id }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Zone de route -->
+    <div class="road">
+      <div class="road-marking"></div>
+      
+      <!-- Camion avec 2 conteneurs de 20 pieds -->
+      <!-- <div class="truck truck-20ft" [style.left.%]="truck20ftPosition">
+        <div class="truck-cabin">
+          <div class="window"></div>
+        </div>
+        <div class="truck-trailer">
+          <div class="container-stack">
+            <div class="container-box container-20ft-small" *ngFor="let container of trucks[0]?.containers">
+              <div class="container-id-small">{{ container.id }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="wheel front-wheel"></div>
+        <div class="wheel back-wheel"></div>
+      </div> -->
+      
+      <!-- Camion avec 1 conteneur de 40 pieds -->
+      <div class="truck truck-40ft" [style.left.%]="truck40ftPosition">
+        <div class="truck-cabin">
+          <div class="window"></div>
+        </div>
+        <div class="truck-trailer truck-trailer-40ft">
+          <div class="container-stack">
+            <div class="container-box container-40ft-small" *ngFor="let container of trucks[1]?.containers">
+              <div class="container-id-small">{{ container.id }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="wheel front-wheel"></div>
+        <div class="wheel back-wheel"></div>
+      </div>
+    </div>
+    
+    <!-- Zone de sortie / douane -->
+    <div class="customs-zone">
+      <div class="customs-building">
+        <div class="customs-title">Contrôle Douanier</div>
+        <div class="customs-officer" *ngIf="animationInProgress">
+          <div class="officer">
+            <div class="officer-head"></div>
+            <div class="officer-body"></div>
+          </div>
+          <div class="tablet">
+            <div class="qr-code"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

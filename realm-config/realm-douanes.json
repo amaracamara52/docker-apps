@@ -1,0 +1,319 @@
+{
+  "realm": "douanes",
+  "enabled": true,
+  "displayName": "Douanes Guinée — DGD",
+  "loginTheme": "dgd",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["fr", "en"],
+  "defaultLocale": "fr",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "passwordPolicy": "length(8) and upperCase(1) and lowerCase(1) and digits(1) and specialChars(1) and notUsername",
+  "requiredActions": [
+    {
+      "alias": "UPDATE_PASSWORD",
+      "name": "Update Password",
+      "providerId": "UPDATE_PASSWORD",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 30
+    },
+    {
+      "alias": "VERIFY_EMAIL",
+      "name": "Verify Email",
+      "providerId": "VERIFY_EMAIL",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 50
+    }
+  ],
+  "accessTokenLifespan": 3600,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "roles": {
+    "realm": [
+      { "name": "SUPER_ADMIN", "description": "Super administrateur — accès à toutes les applications" },
+      { "name": "ADMIN", "description": "Administrateur système" },
+      { "name": "DG", "description": "Directeur général" },
+      { "name": "DGA", "description": "Directeur général adjoint" },
+      { "name": "DIS", "description": "Direction informatique et statistiques" },
+      { "name": "DOUANE", "description": "Agent douane — SYREV et SysPay" },
+      { "name": "CHECK_DOUANE", "description": "Contrôle douane (SysPay)" },
+      { "name": "SUIVI_DOUANE", "description": "Suivi douane (SysPay)" },
+      { "name": "GUCEG", "description": "Agent GUCEG (SysPay)" },
+      { "name": "SUIVI_GUCEG", "description": "Suivi GUCEG (SysPay)" },
+      { "name": "DECLARANT", "description": "Déclarant" },
+      { "name": "OPERATOR", "description": "Opérateur (SYREV)" },
+      { "name": "SDT", "description": "Service des transports (SYREV)" },
+      { "name": "CHEF_BUREAU_PARC", "description": "Chef bureau parc (SYREV)" },
+      { "name": "CHEF_LIVREUR", "description": "Chef livreur (SYREV)" },
+      { "name": "LIVREUR", "description": "Livreur (SYREV)" },
+      { "name": "CKT", "description": "Compagnie de transport (SYREV)" },
+      { "name": "CHAUFFEUR", "description": "Chauffeur (SYREV)" },
+      { "name": "DRIVER", "description": "Conducteur legacy (SYREV)" }
+    ]
+  },
+  "clientScopes": [
+    {
+      "name": "syrev-claims",
+      "description": "Claims métier SYREV (code_declarant)",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "code_declarant",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "code_declarant",
+            "claim.name": "code_declarant",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "dgd-portal",
+      "name": "Portail DGD",
+      "description": "Portail unifié Direction Générale des Douanes",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "fullScopeAllowed": true,
+      "rootUrl": "http://localhost:8284",
+      "baseUrl": "http://localhost:8284",
+      "redirectUris": [
+        "http://localhost:8284/*",
+        "http://localhost:8284",
+        "http://localhost:8284/assets/silent-check-sso.html"
+      ],
+      "webOrigins": [
+        "http://localhost:8284",
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8284/*"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "email",
+        "syrev-claims"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "microprofile-jwt"
+      ]
+    },
+    {
+      "clientId": "syrev-app",
+      "name": "SYREV Frontend Angular",
+      "description": "Application SPA Schedule Parc — accès via portail DGD",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "fullScopeAllowed": true,
+      "rootUrl": "http://localhost:8284/syrev",
+      "baseUrl": "http://localhost:8284/syrev",
+      "redirectUris": [
+        "http://localhost:8284/syrev",
+        "http://localhost:8284/syrev/",
+        "http://localhost:8284/syrev/*",
+        "http://localhost:8284/syrev/*/*",
+        "http://localhost:8284/syrev/assets/silent-check-sso.html"
+      ],
+      "webOrigins": [
+        "http://localhost:8284",
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8284/*##http://localhost:8284/syrev/*",
+        "portal.entry.url": "http://localhost:8284"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "email",
+        "syrev-claims"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "microprofile-jwt"
+      ]
+    },
+    {
+      "clientId": "syrev-backend",
+      "name": "SYREV Backend API",
+      "description": "Resource server — validation JWT SYREV",
+      "enabled": true,
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "bearerOnly": true,
+      "fullScopeAllowed": true
+    },
+    {
+      "clientId": "syspay-frontend",
+      "name": "SysPay Frontend Angular",
+      "description": "Application SPA SysPay — accès via portail DGD",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "fullScopeAllowed": true,
+      "rootUrl": "http://localhost:4201",
+      "baseUrl": "http://localhost:4201",
+      "redirectUris": [
+        "http://localhost:4201/*",
+        "http://localhost:4201"
+      ],
+      "webOrigins": [
+        "http://localhost:4201",
+        "http://localhost:8284",
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8284/*##http://localhost:4201/*",
+        "portal.entry.url": "http://localhost:8284"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "email",
+        "syrev-claims"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "microprofile-jwt"
+      ]
+    },
+    {
+      "clientId": "syspay-backend",
+      "name": "SysPay Backend API",
+      "description": "Resource server — validation JWT SysPay",
+      "enabled": true,
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "bearerOnly": true,
+      "fullScopeAllowed": true
+    }
+  ],
+  "users": [
+    {
+      "username": "admin.dgd",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "DGD",
+      "email": "admin@dgd.gov.gn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Admin@123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["SUPER_ADMIN", "ADMIN"]
+    },
+    {
+      "username": "sdt.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "SDT",
+      "email": "sdt@dgd.gov.gn",
+      "requiredActions": ["UPDATE_PASSWORD"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Sdt@1234",
+          "temporary": true
+        }
+      ],
+      "realmRoles": ["SDT"]
+    },
+    {
+      "username": "douane.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Douane",
+      "email": "douane.demo@dgd.gov.gn",
+      "requiredActions": ["UPDATE_PASSWORD"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Douane@123",
+          "temporary": true
+        }
+      ],
+      "realmRoles": ["DOUANE", "SUIVI_DOUANE"]
+    },
+    {
+      "username": "livreur.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Livreur",
+      "email": "livreur.demo@dgd.gov.gn",
+      "requiredActions": ["UPDATE_PASSWORD"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Livreur@123",
+          "temporary": true
+        }
+      ],
+      "realmRoles": ["LIVREUR"]
+    }
+  ]
+}

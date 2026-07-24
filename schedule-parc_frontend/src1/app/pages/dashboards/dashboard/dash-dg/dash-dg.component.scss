@@ -1,0 +1,500 @@
+// Variables
+$primary-color: #0d6efd;
+$success-color: #198754;
+$info-color: #0dcaf0;
+$warning-color: #ffc107;
+$danger-color: #dc3545;
+
+// Conteneur principal
+.dashboard-container {
+  padding: 20px;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+
+  h1 {
+    color: #2c3e50;
+    font-weight: 600;
+  }
+
+  .text-muted {
+    font-size: 0.9rem;
+  }
+}
+
+// Cartes statistiques
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.2rem;
+
+  &.bg-primary {
+    background: linear-gradient(135deg, $primary-color, lighten($primary-color, 10%));
+  }
+
+  &.bg-success {
+    background: linear-gradient(135deg, $success-color, lighten($success-color, 10%));
+  }
+
+  &.bg-info {
+    background: linear-gradient(135deg, $info-color, darken($info-color, 10%));
+  }
+
+  &.bg-warning {
+    background: linear-gradient(135deg, $warning-color, darken($warning-color, 10%));
+    color: #000 !important;
+  }
+}
+
+.stat-number {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #2c3e50;
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  color: #6c757d;
+  margin-bottom: 2px;
+}
+
+.stat-period {
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+// Cards
+.card {
+  border: none;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+  transition: all 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+  }
+
+  .card-header {
+    background-color: #fff;
+    border-bottom: 1px solid #e9ecef;
+    border-radius: 12px 12px 0 0 !important;
+    padding: 1rem 1.5rem;
+
+    .card-title {
+      color: #495057;
+      font-weight: 600;
+      
+      i {
+        color: $primary-color;
+        margin-right: 8px;
+      }
+    }
+  }
+
+  .card-body {
+    padding: 1.5rem;
+  }
+}
+
+// Stat cards sizing
+.stat-cards {
+  .stat-card {
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (min-width: 992px) {
+  .stat-cards .stat-card {
+    min-height: 120px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .stat-cards .stat-card {
+    min-height: 130px;
+  }
+}
+
+// Résumé
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #f8f9fa;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .summary-label {
+    font-weight: 500;
+    color: #6c757d;
+  }
+
+  .summary-value {
+    font-weight: 600;
+    color: #2c3e50;
+  }
+}
+
+// Tableau
+.table {
+  th {
+    border-top: none;
+    font-weight: 600;
+    color: #495057;
+    font-size: 0.9rem;
+    background-color: #f8f9fa;
+  }
+
+  td {
+    vertical-align: middle;
+    font-size: 0.9rem;
+  }
+
+  .table-hover tbody tr:hover {
+    background-color: rgba($primary-color, 0.05);
+  }
+}
+
+// Badges
+.badge {
+  font-size: 0.8rem;
+  padding: 0.5em 0.75em;
+
+  &.badge-success {
+    background-color: $success-color;
+    color: white;
+  }
+
+  &.badge-danger {
+    background-color: $danger-color;
+    color: white;
+  }
+}
+
+// Boutons
+.btn {
+  border-radius: 8px;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  transition: all 0.3s ease;
+
+  &.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  i {
+    margin-right: 5px;
+  }
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, $primary-color, darken($primary-color, 5%));
+  border: none;
+
+  &:hover {
+    background: linear-gradient(135deg, darken($primary-color, 5%), darken($primary-color, 10%));
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba($primary-color, 0.3);
+  }
+}
+
+.btn-outline-primary {
+  border-color: $primary-color;
+  color: $primary-color;
+
+  &:hover {
+    background-color: $primary-color;
+    border-color: $primary-color;
+    transform: translateY(-1px);
+  }
+}
+
+// Filtres
+.input-group {
+  .form-control {
+    border-radius: 8px 0 0 8px;
+    border-right: none;
+  }
+
+  .btn {
+    border-radius: 0 8px 8px 0;
+    border-left: none;
+  }
+}
+
+// Pagination
+::ng-deep .pagination {
+  .page-link {
+    border-radius: 8px;
+    margin: 0 2px;
+    border: 1px solid #dee2e6;
+    color: $primary-color;
+
+    &:hover {
+      background-color: rgba($primary-color, 0.1);
+      border-color: $primary-color;
+    }
+  }
+
+  .page-item.active .page-link {
+    background-color: $primary-color;
+    border-color: $primary-color;
+  }
+}
+
+// Modal
+.modal-header {
+  border-bottom: 1px solid #e9ecef;
+  padding: 1.5rem;
+
+  .modal-title {
+    color: #495057;
+    font-weight: 600;
+
+    i {
+      color: $primary-color;
+      margin-right: 8px;
+    }
+  }
+}
+
+.modal-body {
+  padding: 1.5rem;
+
+  h6 {
+    color: #495057;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid $primary-color;
+  }
+
+  dl {
+    dt {
+      font-weight: 600;
+      color: #6c757d;
+    }
+
+    dd {
+      color: #2c3e50;
+    }
+  }
+}
+
+.modal-footer {
+  border-top: 1px solid #e9ecef;
+  padding: 1.5rem;
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 15px;
+  }
+
+  .stat-number {
+    font-size: 1.5rem;
+  }
+
+  .d-flex.gap-2 {
+    flex-direction: column;
+    gap: 0.5rem !important;
+
+    .btn {
+      width: 100%;
+    }
+  }
+  .table-responsive {
+    font-size: 0.8rem;
+
+  }
+  
+  }
+  // Carte principale destinations
+.destinations-card {
+  .card-header {
+    background: linear-gradient(135deg, $primary-color, lighten($primary-color, 15%)) !important;
+    
+    h5 {
+      color: white !important;
+      
+      i {
+        color: rgba(255, 255, 255, 0.9) !important;
+      }
+    }
+    
+    .badge {
+      font-size: 0.85rem;
+    }
+  }
+}
+
+// Cartes statistiques destinations
+.destination-stat-card {
+  transition: all 0.3s ease;
+  cursor: pointer;
+  
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  }
+  
+  .card-body {
+    padding: 1.25rem;
+    
+    i {
+      opacity: 0.9;
+    }
+    
+    h4 {
+      font-weight: 700;
+      font-size: 1.5rem;
+    }
+    
+    small {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+  }
+}
+
+// Tableau destinations
+.destinations-table {
+  font-size: 0.9rem;
+  
+  th {
+    background-color: #f8f9fa !important;
+    border-top: none;
+    font-weight: 600;
+    color: #495057;
+    padding: 10px 8px;
+    font-size: 0.85rem;
+  }
+  
+  td {
+    vertical-align: middle;
+    padding: 10px 8px;
+  }
+  
+  .table-hover tbody tr:hover {
+    background-color: rgba($primary-color, 0.05);
+    transition: background-color 0.2s ease;
+  }
+  
+  // Styles pour les lignes selon performance
+  tr.table-success {
+    background-color: rgba($success-color, 0.1) !important;
+    border-left: 3px solid $success-color;
+  }
+  
+  tr.table-warning {
+    background-color: rgba($warning-color, 0.1) !important;
+    border-left: 3px solid $warning-color;
+  }
+  
+  tr.table-danger {
+    background-color: rgba($danger-color, 0.1) !important;
+    border-left: 3px solid $danger-color;
+  }
+}
+
+// Barres de progression
+.progress {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+  
+  .progress-bar {
+    transition: width 0.6s ease;
+    border-radius: 8px;
+  }
+}
+
+// Badges améliorés
+.badge {
+  &.bg-success {
+    background: linear-gradient(135deg, $success-color, lighten($success-color, 8%)) !important;
+  }
+  
+  &.bg-warning {
+    background: linear-gradient(135deg, $warning-color, lighten($warning-color, 8%)) !important;
+    color: #000 !important;
+  }
+  
+  &.bg-danger {
+    background: linear-gradient(135deg, $danger-color, lighten($danger-color, 8%)) !important;
+  }
+  
+  &.bg-info {
+    background: linear-gradient(135deg, $info-color, darken($info-color, 8%)) !important;
+  }
+}
+
+// Alert insights
+.alert-info {
+  background: linear-gradient(135deg, rgba($info-color, 0.1), rgba($info-color, 0.05));
+  border: none;
+  border-left: 4px solid $info-color;
+  border-radius: 8px;
+  
+  .alert-heading {
+    color: darken($info-color, 30%);
+    font-weight: 600;
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .destinations-table {
+    font-size: 0.8rem;
+    
+    th, td {
+      padding: 6px 4px;
+    }
+    
+    .progress {
+      width: 60px !important;
+      height: 15px !important;
+    }
+  }
+  
+  .destination-stat-card {
+    &:hover {
+      transform: none; // Désactiver animations sur mobile
+    }
+    
+    .card-body {
+      padding: 1rem;
+      
+      h4 {
+        font-size: 1.2rem;
+      }
+      
+      small {
+        font-size: 0.75rem;
+      }
+    }
+  }
+}
+
+@media (max-width: 576px) {
+  .destinations-table {
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.25em 0.5em;
+    }
+  }
+}

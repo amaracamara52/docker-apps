@@ -1,0 +1,79 @@
+<section class="dashboard">
+  <div class="welcome">
+    <div class="welcome__content">
+      <p class="welcome__greeting">Bienvenue,</p>
+      <h2 class="welcome__name">{{ auth.getFullName() }}</h2>
+      <p class="welcome__sub">
+        Accédez à vos applications autorisées depuis ce portail unique.
+        Votre identité est partagée entre toutes les applications de la DGD.
+      </p>
+    </div>
+    <div class="welcome__stats">
+      <div class="stat">
+        <span class="stat__value">{{ accessibleApps().length }}</span>
+        <span class="stat__label">Applications accessibles</span>
+      </div>
+      <div class="stat">
+        <span class="stat__value">{{ roleLabels().length }}</span>
+        <span class="stat__label">Rôles actifs</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="roles-panel">
+    <h3 class="section-title">Vos rôles et permissions</h3>
+    <div class="roles-panel__badges">
+      @for (label of roleLabels(); track label) {
+        <app-role-badge [label]="label" />
+      } @empty {
+        <p class="empty-hint">Aucun rôle métier assigné.</p>
+      }
+    </div>
+  </div>
+
+  @if (metierApps().length > 0) {
+    <section class="apps-section">
+      <h3 class="section-title">Applications métier</h3>
+      <div class="apps-grid">
+        @for (app of metierApps(); track app.id) {
+          <app-app-card [app]="app" [accessible]="true" />
+        }
+      </div>
+    </section>
+  }
+
+  @if (adminApps().length > 0) {
+    <section class="apps-section">
+      <h3 class="section-title">Administration</h3>
+      <div class="apps-grid">
+        @for (app of adminApps(); track app.id) {
+          <app-app-card [app]="app" [accessible]="true" />
+        }
+      </div>
+    </section>
+  }
+
+  @if (lockedApps().length > 0) {
+    <section class="apps-section apps-section--locked">
+      <h3 class="section-title">Applications non autorisées</h3>
+      <p class="section-hint">
+        Contactez votre administrateur DGD pour obtenir les rôles nécessaires.
+      </p>
+      <div class="apps-grid">
+        @for (app of lockedApps(); track app.id) {
+          <app-app-card [app]="app" [accessible]="false" />
+        }
+      </div>
+    </section>
+  }
+
+  @if (accessibleApps().length === 0) {
+    <div class="no-access">
+      <p class="no-access__title">Aucune application disponible</p>
+      <p class="no-access__text">
+        Votre compte ne possède pas encore de rôle permettant l'accès aux applications.
+        Veuillez contacter la DIS ou votre administrateur.
+      </p>
+    </div>
+  }
+</section>

@@ -1,0 +1,279 @@
+/* src/app/container-animation/container-animation.component.scss */
+.animation-container {
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.animation-stage {
+  position: relative;
+  height: 300px;
+  background-color: #e9ecef;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+}
+
+.loading-zone {
+  width: 30%;
+  height: 100%;
+  background-color: #b8c2cc;
+  position: relative;
+}
+
+.container-yard {
+  padding: 10px;
+  height: 100%;
+}
+
+.container-title {
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 10px;
+  background-color: #6c757d;
+  color: white;
+  padding: 5px;
+  border-radius: 4px;
+}
+
+.containers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.container-box {
+  border: 2px solid #343a40;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container-20ft {
+  width: 80px;
+  height: 40px;
+  background-color: #fd7e14;
+}
+
+.container-40ft {
+  width: 180px;
+  height: 40px;
+  background-color: #20c997;
+}
+
+.container-id {
+  font-size: 10px;
+  font-weight: bold;
+  color: white;
+}
+
+.road {
+  width: 50%;
+  height: 100%;
+  background-color: #6c757d;
+  position: relative;
+}
+
+.road-marking {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  height: 5px;
+  background-color: white;
+  border-radius: 5px;
+}
+
+.truck {
+  position: absolute;
+  bottom: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: left 0.1s linear;
+//  background-color: #20c997;
+}
+
+.truck-20ft {
+  width: 120px;
+  height: 90px;
+}
+
+.truck-40ft {
+  width: 200px;
+  height: 90px;
+  top: 100px;
+}
+
+.truck-cabin {
+  width: 80px;
+  height: 30px;
+  background-color: #dc3545;
+  border-radius: 4px;
+  position: relative;
+}
+
+.window {
+  width: 20px;
+  height: 10px;
+  background-color: #a1d6e2;
+  position: absolute;
+  top: 5px;
+  left: 10px;
+  border-radius: 2px;
+}
+
+.truck-trailer {
+  width: 80px;
+  height: 50px;
+  background-color: #20c997;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.truck-trailer-40ft {
+  width: 160px;
+}
+
+.container-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.container-20ft-small {
+  width: 35px;
+  height: 18px;
+  background-color: #fd7e14;
+  margin-right: 2px;
+}
+
+.container-40ft-small {
+  width: 140px;
+  height: 35px;
+  background-color: #20c997;
+}
+
+.container-id-small {
+  font-size: 6px;
+  font-weight: bold;
+  color: white;
+}
+
+.wheel {
+  width: 12px;
+  height: 12px;
+  background-color: black;
+  border-radius: 50%;
+  position: absolute;
+  bottom: -5px;
+}
+
+.front-wheel {
+  left: 10px;
+}
+
+.back-wheel {
+  right: 10px;
+}
+
+.customs-zone {
+  width: 20%;
+  height: 100%;
+  background-color: #adb5bd;
+  position: relative;
+}
+
+.customs-building {
+  width: 90%;
+  height: 80%;
+  background-color: #f8f9fa;
+  margin: 10% auto;
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.customs-title {
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 10px;
+  background-color: #007bff;
+  color: white;
+  padding: 5px;
+  border-radius: 4px;
+}
+
+.customs-officer {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+  animation: checkContainer 2s infinite alternate;
+}
+
+.officer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.officer-head {
+  width: 20px;
+  height: 20px;
+  background-color: #f8d7da;
+  border-radius: 50%;
+  border: 1px solid #555;
+}
+
+.officer-body {
+  width: 30px;
+  height: 40px;
+  background-color: #1e88e5;
+  border-radius: 4px;
+}
+
+.tablet {
+  width: 25px;
+  height: 35px;
+  background-color: #343a40;
+  border-radius: 2px;
+  margin-left: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-code {
+  width: 20px;
+  height: 20px;
+  background-image: repeating-linear-gradient(
+    45deg,
+    #000,
+    #000 2px,
+    #fff 2px,
+    #fff 4px
+  );
+  animation: scanQR 1s infinite alternate;
+}
+
+@keyframes checkContainer {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes scanQR {
+  0% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}

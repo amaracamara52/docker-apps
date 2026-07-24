@@ -1,0 +1,56 @@
+<section class="profile">
+  <a routerLink="/" class="back-link">← Retour au portail</a>
+
+  <h2 class="profile__title">Mon profil</h2>
+
+  <div class="profile__grid">
+    <div class="profile-card">
+      <h3>Identité</h3>
+      <dl>
+        <dt>Nom complet</dt>
+        <dd>{{ auth.getFullName() }}</dd>
+        <dt>Identifiant</dt>
+        <dd>{{ auth.getUsername() }}</dd>
+        <dt>Email</dt>
+        <dd>{{ auth.getEmail() || '—' }}</dd>
+      </dl>
+    </div>
+
+    <div class="profile-card">
+      <h3>Rôles métier</h3>
+      <div class="profile__roles">
+        @for (role of auth.getRealmRoles(); track role) {
+          <app-role-badge [label]="roleLabels[role] || role" />
+        } @empty {
+          <p class="muted">Aucun rôle métier.</p>
+        }
+      </div>
+    </div>
+
+    <div class="profile-card profile-card--wide">
+      <h3>Applications autorisées</h3>
+      <ul class="profile__apps">
+        @for (app of auth.getAccessibleApplications(); track app.id) {
+          <li>
+            <strong>{{ app.name }}</strong>
+            <span>{{ app.description }}</span>
+          </li>
+        } @empty {
+          <li class="muted">Aucune application accessible.</li>
+        }
+      </ul>
+    </div>
+
+    <div class="profile-card profile-card--wide">
+      <h3>Configuration Keycloak</h3>
+      <dl class="profile__config">
+        <dt>Realm</dt>
+        <dd>douanes</dd>
+        <dt>Client</dt>
+        <dd>dgd-portal</dd>
+        <dt>Issuer</dt>
+        <dd>http://localhost:8284/realms/douanes</dd>
+      </dl>
+    </div>
+  </div>
+</section>

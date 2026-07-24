@@ -1,0 +1,71 @@
+<div class="declaration-containers-modal">
+  <div class="declaration-containers-modal__summary" *ngIf="childProperty?.bonSortieSydoniaDto">
+    <div class="summary-item">
+      <span class="summary-label">Réf. déclaration</span>
+      <span class="summary-value">{{ childProperty.bonSortieSydoniaDto.refdeclaration || 'N/A' }}</span>
+    </div>
+    <div class="summary-item">
+      <span class="summary-label">Réf. bon de sortie</span>
+      <span class="summary-value">{{ childProperty.bonSortieSydoniaDto.refbonsortie || 'N/A' }}</span>
+    </div>
+    <div class="summary-item">
+      <span class="summary-label">Bureau</span>
+      <span class="summary-value">{{ childProperty.office || childProperty.codeOffice || 'N/A' }}</span>
+    </div>
+    <div class="summary-item summary-item--count">
+      <span class="summary-label">Conteneurs</span>
+      <span class="summary-badge">{{ containers.length }}</span>
+    </div>
+  </div>
+
+  <div class="declaration-containers-modal__section" *ngIf="containers.length > 0">
+    <h6 class="section-title">
+      <i class="ri-container-line me-2"></i>Liste des conteneurs
+    </h6>
+    <div class="declaration-containers-modal__table-wrapper">
+      <div class="table-responsive">
+        <table class="table declaration-containers-table mb-0">
+          <thead>
+            <tr>
+              <th style="width: 56px">#</th>
+              <th style="width: 72px">TC</th>
+              <th>Numéro conteneur</th>
+              <th>Titre de transport</th>
+              <th style="width: 120px">Type</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let container of containers; let i = index"
+              [class.declaration-containers-table__row--out]="container.out"
+              [@moveToTop]="container.out ? 'moveToTop' : ''"
+              [@highlightSelected]="container.out ? 'highlight' : ''">
+              <td class="text-muted">{{ i + 1 }}</td>
+              <td>
+                <span class="container-icon" [class.container-icon--out]="container.out">
+                  <img
+                    [src]="container.out ? 'assets/images/rdv/car.png' : 'assets/images/rdv/container_2.png'"
+                    alt=""
+                    height="36"
+                    width="36">
+                </span>
+              </td>
+              <td>
+                <span class="container-num">{{ container.numConteneur || 'N/A' }}</span>
+              </td>
+              <td>{{ container.titreTransport || 'N/A' }}</td>
+              <td>
+                <span class="container-type-badge">{{ container.typeConteneur || 'N/A' }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="declaration-containers-modal__empty" *ngIf="containers.length === 0">
+    <i class="ri-inbox-line"></i>
+    <p>Aucun conteneur associé à cette déclaration.</p>
+  </div>
+</div>

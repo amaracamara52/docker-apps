@@ -1,0 +1,32 @@
+:host {
+  display: block;
+  font-family: var(--douane-font);
+}
+
+.user-photo-section {
+  text-align: center;
+  padding: 0.5rem 0 1rem;
+
+  .photo-preview {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--douane-primary);
+    margin-bottom: 0.75rem;
+  }
+
+  .photo-placeholder {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: var(--douane-bg);
+    border: 2px dashed var(--douane-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.75rem;
+    color: var(--douane-text-muted);
+    font-size: 2rem;
+  }
+}

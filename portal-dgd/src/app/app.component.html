@@ -1,0 +1,19 @@
+<app-header />
+
+<nav class="nav">
+  <a routerLink="/" routerLinkActive="nav__link--active" [routerLinkActiveOptions]="{ exact: true }">
+    Accueil
+  </a>
+  <a routerLink="/profil" routerLinkActive="nav__link--active">
+    Mon profil
+  </a>
+</nav>
+
+<main class="main">
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <p>© {{ currentYear }} Direction Générale des Douanes — République de Guinée</p>
+  <p class="footer__sub">Portail unifié · Realm Keycloak : douanes</p>
+</footer>

@@ -1,0 +1,16 @@
+:host {
+  display: block;
+  font-family: var(--douane-font);
+}
+
+.douane-modal-body {
+  .table tbody td {
+    vertical-align: middle;
+  }
+
+  .badge {
+    font-family: var(--douane-font);
+    font-size: 0.6875rem;
+    font-weight: 500;
+  }
+}

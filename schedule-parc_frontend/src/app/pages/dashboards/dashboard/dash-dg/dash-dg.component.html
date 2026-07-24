@@ -1,0 +1,157 @@
+<div class="dashboard-page">
+  <!-- En-tête -->
+  <div class="dashboard-card dashboard-card--header">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+      <div>
+        <h1 class="dashboard-page__title">
+          {{ dashboardData && dashboardData.titreTableauDeBord || 'Tableau de bord' }}
+        </h1>
+        <p class="dashboard-page__subtitle" *ngIf="dashboardData && dashboardData.messageContextuel">
+          {{ dashboardData.messageContextuel }}
+        </p>
+        <span *ngIf="dashboardData?.roleUtilisateur" class="dashboard-role-badge">
+          {{ dashboardData.roleUtilisateur }}
+        </span>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-outline-primary btn-sm" (click)="refreshData()" [disabled]="isLoading">
+          <i class="ri-refresh-line me-1" [class.spin]="isLoading"></i>Actualiser
+        </button>
+        <button class="btn btn-primary btn-sm" (click)="exportData()" [disabled]="!dashboardData">
+          <i class="ri-download-line me-1"></i>Exporter
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Erreur -->
+  <div class="dashboard-alert dashboard-alert--danger" *ngIf="error">
+    <i class="ri-error-warning-line me-2"></i>{{ error }}
+    <button type="button" class="btn-close ms-auto" (click)="error = null"></button>
+  </div>
+
+  <!-- Filtres -->
+  <div class="dashboard-card">
+    <div class="dashboard-card__header">
+      <h5 class="dashboard-card__title">
+        <i class="ri-filter-3-line me-2"></i>Filtres
+      </h5>
+    </div>
+    <div class="dashboard-card__body">
+      <div class="dashboard-filters">
+        <div class="dashboard-filters__group">
+          <label class="dashboard-filters__label">Code déclarant</label>
+          <input type="text"
+                 class="form-control form-control-sm"
+                 [(ngModel)]="codeDeclarantSearch"
+                 (ngModelChange)="onSearchChange($event)"
+                 placeholder="Rechercher par code déclarant">
+        </div>
+        <div class="dashboard-filters__group">
+          <label class="dashboard-filters__label">Date de début</label>
+          <input type="date"
+                 class="form-control form-control-sm"
+                 [(ngModel)]="dateDebutString"
+                 name="dateDebut">
+        </div>
+        <div class="dashboard-filters__group">
+          <label class="dashboard-filters__label">Date de fin</label>
+          <input type="date"
+                 class="form-control form-control-sm"
+                 [(ngModel)]="dateFinString"
+                 name="dateFin">
+        </div>
+        <div class="dashboard-filters__actions">
+          <button class="btn btn-primary btn-sm" (click)="filterByDate()" [disabled]="isLoading">
+            <i class="ri-search-line me-1"></i>Filtrer
+          </button>
+          <button class="btn btn-outline-secondary btn-sm" (click)="clearFilters()" [disabled]="isLoading">
+            <i class="ri-close-line me-1"></i>Effacer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cartes statistiques -->
+  <div class="stats-grid" *ngIf="dashboardData">
+    <div class="stat-card" *ngFor="let card of getStatCards()">
+      <div class="stat-card__icon" [ngClass]="card.iconClass">
+        <i [class]="card.icon"></i>
+      </div>
+      <div class="stat-card__content">
+        <div class="stat-card__value">{{ card.value | number }}</div>
+        <div class="stat-card__label">{{ card.description }}</div>
+        <div class="stat-card__meta">{{ card.title }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graphiques -->
+  <div class="dashboard-charts-grid" *ngIf="dashboardData">
+    <div class="dashboard-card">
+      <div class="dashboard-card__header">
+        <h5 class="dashboard-card__title">
+          <i class="ri-line-chart-line me-2"></i>
+          {{ configurationGraphique.titre || 'Évolution des sorties' }}
+        </h5>
+      </div>
+      <div class="dashboard-card__body">
+        <div class="dashboard-chart" *ngIf="dashboardData">
+          <div class="dashboard-chart__wrapper">
+            <div class="dashboard-chart__bars">
+              <div class="dashboard-chart__bar-col" *ngFor="let data of getChartBars()">
+                <div class="dashboard-chart__bar"
+                     [style.height.px]="getBarHeight(data.conteneurs, 'conteneurs')"
+                     [title]="data.conteneurs + ' conteneurs le ' + data.dateComplete">
+                  <span class="dashboard-chart__bar-label" *ngIf="data.conteneurs > 0">{{ data.conteneurs }}</span>
+                </div>
+                <div class="dashboard-chart__bar-date">{{ data.label }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="dashboard-chart__summary">
+            <div class="dashboard-chart__summary-value">{{ getTotalWeekContainers() | number }}</div>
+            <div class="dashboard-chart__summary-label">Total conteneurs</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-card">
+      <div class="dashboard-card__header">
+        <h5 class="dashboard-card__title">
+          <i class="ri-information-line me-2"></i>Résumé
+        </h5>
+      </div>
+      <div class="dashboard-card__body dashboard-summary">
+        <div class="dashboard-summary__item">
+          <span class="dashboard-summary__label">Période</span>
+          <span class="dashboard-summary__value">
+            {{ formatDate(dashboardData.dateDebut) }} - {{ formatDate(dashboardData.dateFin) }}
+          </span>
+        </div>
+        <div class="dashboard-summary__item">
+          <span class="dashboard-summary__label">Déclarant</span>
+          <span class="dashboard-summary__value">{{ dashboardData.codeDeclarantFiltre || 'Tous' }}</span>
+        </div>
+        <div class="dashboard-summary__item">
+          <span class="dashboard-summary__label">Rôle</span>
+          <span class="dashboard-summary__value">{{ dashboardData.roleUtilisateur }}</span>
+        </div>
+        <div class="dashboard-summary__item">
+          <span class="dashboard-summary__label">Total éléments</span>
+          <span class="dashboard-summary__value dashboard-summary__value--highlight">
+            {{ dashboardData.listeConteneursSortis.page.totalElements | number }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chargement -->
+  <div class="dashboard-loading" *ngIf="isLoading">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="dashboard-loading__text">Chargement des données...</p>
+  </div>
+</div>

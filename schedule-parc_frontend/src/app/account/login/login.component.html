@@ -1,0 +1,38 @@
+<div class="login-page">
+    <div class="login-page__grid">
+        <aside class="login-page__brand d-none d-lg-flex">
+            <div class="login-page__brand-overlay"></div>
+            <div class="login-page__brand-content">
+                <div class="login-page__brand-logo">
+                    <img src="assets/images/rdv/transportation.png" alt="Logo SYREV">
+                </div>
+                <h1 class="login-page__brand-title">SYREV</h1>
+                <p class="login-page__brand-subtitle">
+                    Plateforme de gestion des réservations et appurements
+                </p>
+            </div>
+        </aside>
+
+        <main class="login-page__form-panel">
+            <div class="login-page__form-wrapper">
+                <div class="login-card">
+                    <div class="login-card__body text-center py-5">
+                        <div class="spinner-border text-primary mb-3" role="status"></div>
+                        <h3 class="login-card__title mb-2">Redirection vers le portail DGD</h3>
+                        <p class="text-muted mb-4">
+                            L'authentification SYREV se fait via le portail Douanes Guinée.
+                        </p>
+                        <button class="btn btn-login" type="button" (click)="goToPortal()">
+                            <i class="ri-external-link-line me-2"></i>
+                            Ouvrir le portail
+                        </button>
+                    </div>
+                </div>
+
+                <footer class="login-page__footer">
+                    <p>&copy; {{ year }} SYREV — Direction Générale des Douanes</p>
+                </footer>
+            </div>
+        </main>
+    </div>
+</div>

@@ -1,0 +1,277 @@
+<div class="card">
+    <div class="card-body">
+        <form [formGroup]="declarationForm">
+            <!-- Section Déclaration -->
+            <fieldset class="border">
+                <legend>Informations de la Déclaration</legend>
+                
+                <!-- Première ligne - Champs principaux -->
+                <div class="row">
+                    <div class="col-md-4 col-sm-6 mb-3">
+                        <div class="form-floating">
+                            <input 
+                                type="number" 
+                                id="anneeDeclaration" 
+                                class="form-control" 
+                                formControlName="anneeDeclaration" 
+                                placeholder="Année"
+                                [class.is-invalid]="isFieldInvalid('anneeDeclaration')"
+                                [class.is-valid]="isFieldValid('anneeDeclaration')">
+                            <label for="anneeDeclaration">Année de déclaration</label>
+                            <div class="invalid-feedback" *ngIf="isFieldInvalid('anneeDeclaration')">
+                                Veuillez saisir une année valide
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 col-sm-6 mb-3">
+                        <div class="form-floating">
+                            <select 
+                                id="codeBureau" 
+                                class="form-select" 
+                                formControlName="codeBureau" 
+                                [class.is-invalid]="isFieldInvalid('codeBureau')"
+                                [class.is-valid]="isFieldValid('codeBureau')"
+                                [disabled]="!step1Completed">
+                                <option value="" disabled selected hidden>Sélectionner un bureau</option>
+                                <option *ngFor="let office of offices" [value]="office">{{ office }}</option>
+                            </select>
+                            <label for="codeBureau">Bureau</label>
+                            <div class="invalid-feedback" *ngIf="isFieldInvalid('codeBureau')">
+                                Veuillez sélectionner un bureau
+                            </div>
+                        </div>
+                        <div class="step-indicator" *ngIf="step1Completed">
+                            <i class="ri-check-line text-success"></i> Étape 1 terminée
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 col-sm-12 mb-3">
+                        <div class="form-floating">
+                            <input 
+                                type="number" 
+                                id="numeroBl" 
+                                class="form-control" 
+                                formControlName="numeroBl" 
+                                placeholder="Numéro BL"
+                                (blur)="getDeclaration()"
+                                [class.is-invalid]="isFieldInvalid('numeroBl')"
+                                [class.is-valid]="isFieldValid('numeroBl')"
+                                [disabled]="!step2Completed">
+                            <label for="numeroBl">Numéro de liquidation</label>
+                            <div class="invalid-feedback" *ngIf="isFieldInvalid('numeroBl')">
+                                Veuillez saisir un numéro de liquidation valide
+                            </div>
+                        </div>
+                        <div class="step-indicator" *ngIf="step2Completed">
+                            <i class="ri-check-line text-success"></i> Étape 2 terminée
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Indicateurs de chargement -->
+                <div class="row" *ngIf="step3Completed">
+                    <div class="col-12 mb-3">
+                        <div class="step-indicator" *ngIf="step3Completed">
+                            <i class="ri-check-line text-success"></i> Étape 3 terminée
+                        </div>
+                        <div class="loading-indicator" *ngIf="isLoadingDeclaration">
+                            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            Chargement de la déclaration...
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Deuxième ligne - Informations complémentaires -->
+                <div class="row">
+                    <div class="col-md-6 col-sm-12 mb-3">
+                        <div class="form-floating">
+                            <input 
+                                type="text" 
+                                id="reference" 
+                                class="form-control" 
+                                formControlName="reference" 
+                                placeholder="Référence"
+                                readonly>
+                            <label for="reference">Référence de la déclaration</label>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-sm-12 mb-3">
+                        <div class="form-floating">
+                            <input 
+                                type="text" 
+                                id="montantLiquidation" 
+                                class="form-control" 
+                                formControlName="montantLiquidation" 
+                                placeholder="Montant"
+                                readonly>
+                            <label for="montantLiquidation">Montant de la liquidation</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Troisième ligne - Informations déclarant -->
+                <div class="row">
+                    <div class="col-md-4 col-sm-6 mb-3">
+                        <div class="form-floating">
+                            <input 
+                                type="text" 
+                                id="codeDeclarant" 
+                                class="form-control" 
+                                formControlName="codeDeclarant" 
+                                placeholder="Code déclarant"
+                                readonly>
+                            <label for="codeDeclarant">Code déclarant</label>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 col-sm-6 mb-3">
+                        <div class="form-floating">
+                            <input 
+                                type="text" 
+                                id="codeNif" 
+                                class="form-control" 
+                                formControlName="codeNif" 
+                                placeholder="Code NIF"
+                                readonly>
+                            <label for="codeNif">Code NIF Entreprise</label>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 col-sm-12 mb-3">
+                        <div class="form-floating">
+                            <input 
+                                type="text" 
+                                id="numeroQuittance" 
+                                class="form-control" 
+                                formControlName="numeroQuittance" 
+                                placeholder="Quittance"
+                                readonly>
+                            <label for="numeroQuittance">Numéro de quittance</label>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+            
+            <!-- Section Bon de Sortie -->
+            <fieldset class="border">
+                <legend>Bon de Sortie</legend>
+                
+                <div class="row">
+                    <div class="col-md-6 col-sm-12 mb-3">
+                        <div class="form-floating">
+                            <select 
+                                id="numeroBonSortie" 
+                                class="form-select" 
+                                formControlName="numeroBonSortie" 
+                                (change)="getDetailBonSortie(this.declarationForm.value.numeroBonSortie)"
+                                [class.is-invalid]="isFieldInvalid('numeroBonSortie')"
+                                [class.is-valid]="isFieldValid('numeroBonSortie')"
+                                [disabled]="!step4Completed">
+                                <option value="" disabled selected hidden>Sélectionner un bon de sortie</option>
+                                <option *ngFor="let bon of bonSorties" [value]="bon.numeroBonSortie">{{ bon.numeroBonSortie }}</option>
+                            </select>
+                            <label for="numeroBonSortie">Bon de sortie</label>
+                            <div class="invalid-feedback" *ngIf="isFieldInvalid('numeroBonSortie')">
+                                Veuillez sélectionner un bon de sortie
+                            </div>
+                        </div>
+                        <div class="step-indicator" *ngIf="step4Completed">
+                            <i class="ri-check-line text-success"></i> Déclaration chargée
+                        </div>
+                        <div class="loading-indicator" *ngIf="isLoadingBonSortie">
+                            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            Chargement des bons de sortie...
+                        </div>
+                        <div class="step-indicator" *ngIf="step5Completed">
+                            <i class="ri-check-line text-success"></i> Bon de sortie sélectionné
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 col-sm-12 mb-3">
+                        <div class="form-floating">
+                            <input 
+                                type="date" 
+                                id="dateEmission" 
+                                class="form-control" 
+                                formControlName="dateEmission" 
+                                placeholder="Date d'émission"
+                                readonly>
+                            <label for="dateEmission">Date d'émission</label>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+            
+            <!-- Section Conteneurs -->
+            <div class="row" *ngIf="step5Completed">
+                <div class="col-12 mb-3">
+                    <h6 class="mb-3">Conteneurs associés</h6>
+                </div>
+                
+                <!-- Indicateur de chargement des conteneurs -->
+                <div class="col-12 mb-3" *ngIf="isLoadingContainers">
+                    <div class="loading-indicator text-center">
+                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        Chargement des conteneurs...
+                    </div>
+                </div>
+                
+                <!-- Liste des conteneurs -->
+                <div class="col-lg-3 col-md-4 col-sm-6 col-12 mb-2" *ngFor="let container of detailBonSorties">
+                    <div class="container">
+                        <img src="assets/images/rdv/container_2.png" alt="Conteneur" class="img-fluid">
+                        <strong>{{ container.numeroConteneur }}</strong>
+                    </div>
+                </div>
+                
+                <!-- Message si aucun conteneur -->
+                <div class="col-12" *ngIf="!isLoadingContainers && detailBonSorties.length === 0 && step5Completed">
+                    <div class="alert alert-info">
+                        <i class="ri-information-line me-2"></i>
+                        Aucun conteneur trouvé pour ce bon de sortie.
+                    </div>
+                </div>
+                
+                <!-- Indicateur d'étape terminée -->
+                <div class="col-12" *ngIf="step6Completed">
+                    <div class="step-indicator">
+                        <i class="ri-check-line text-success"></i> Conteneurs chargés - Prêt pour validation
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Section Actions -->
+            <div class="row mt-4">
+                <div class="col-12 text-center">
+                    <button 
+                        type="button" 
+                        class="btn btn-primary btn-lg" 
+                        (click)="onSubmit()"
+                        [disabled]="!step6Completed || isSubmitting"
+                        [class.loading]="isSubmitting"
+                        [attr.aria-disabled]="isSubmitting">
+                        <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        <i class="ri-file-check-line me-2"></i>
+                        Valider la déclaration
+                    </button>
+                    
+                    <!-- Message d'information si les étapes ne sont pas terminées -->
+                    <div class="mt-3" *ngIf="!step6Completed">
+                        <small class="text-muted">
+                            <i class="ri-information-line me-1"></i>
+                            <span *ngIf="!step5Completed">Sélectionnez un bon de sortie pour continuer</span>
+                            <span *ngIf="step5Completed && isLoadingContainers">Chargement des conteneurs...</span>
+                            <span *ngIf="step5Completed && !isLoadingContainers && detailBonSorties.length === 0">Aucun conteneur trouvé - Impossible de valider</span>
+                            <span *ngIf="step5Completed && !isLoadingContainers && detailBonSorties.length > 0">Conteneurs chargés - Prêt pour validation</span>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+

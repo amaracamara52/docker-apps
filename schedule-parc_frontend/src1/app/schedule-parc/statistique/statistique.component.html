@@ -1,0 +1,576 @@
+<!-- ✅ HEADER CONTEXTUEL SELON LE RÔLE -->
+<div class="alert alert-primary border-0 shadow-sm mb-4">
+  <div class="d-flex align-items-center">
+    <div class="me-3">
+      <i class="fas fa-user-shield fa-2x" *ngIf="userRole === 'DG'"></i>
+      <i class="fas fa-user-tie fa-2x" *ngIf="userRole === 'DECLARANT'"></i>
+      <i class="fas fa-shield-alt fa-2x" *ngIf="userRole === 'DOUANE'"></i>
+      <i class="fas fa-user-cog fa-2x" *ngIf="userRole === 'ADMIN'"></i>
+       <i class="fas fa-user-cog fa-2x" *ngIf="userRole === 'CHEF_LIVREUR'"></i>
+      
+    </div>
+    <div class="flex-grow-1">
+      <h4 class="mb-1">{{ interface.contextTitle }}</h4>
+      <p class="mb-0 text-muted">{{ interface.contextMessage }}</p>
+      <small class="text-muted">
+        Connecté en tant que: <strong>{{ username }}</strong> • <strong>{{ getRoleDisplayName() }}</strong>
+        <span *ngIf="isFilteredAccess"> • Accès restreint</span>
+      </small>
+    </div>
+    <div>
+      <span class="badge fs-6" 
+            [class.bg-danger]="userRole === 'DG'"
+            [class.bg-warning]="userRole === 'DECLARANT'"
+            [class.bg-info]="userRole === 'DOUANE'"
+            [class.bg-dark]="userRole === 'ADMIN'"
+            [class.bg-dark]="userRole === 'CHEF_LIVREUR'">
+             
+        {{ getRoleDisplayName() }}
+      </span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ✅ CARTES DE STATISTIQUES -->
+<div class="row mb-4">
+  <div class="col-md-3">
+    <div class="card bg-primary text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4 class="card-title">{{ statistics.totalConteneurs }}</h4>
+            <p class="card-text">
+              <span *ngIf="!isFilteredAccess">Total Conteneurs</span>
+              <span *ngIf="isFilteredAccess">Vos Conteneurs</span>
+            </p>
+          </div>
+          <div class="align-self-center">
+            <i class="fas fa-shipping-fast fa-2x"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-3">
+    <div class="card bg-warning text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4 class="card-title">{{ statistics.conteneursEnAttente }}</h4>
+            <p class="card-text">Conteneurs En Attente</p>
+          </div>
+          <div class="align-self-center">
+            <i class="fas fa-clock fa-2x"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-3">
+    <div class="card bg-success text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4 class="card-title">{{ statistics.conteneursSortis }}</h4>
+            <p class="card-text">
+              <span *ngIf="userRole === 'DOUANE'">Validés</span>
+              <span *ngIf="userRole !== 'DOUANE'">Conteneurs Sortis</span>
+            </p>
+          </div>
+          <div class="align-self-center">
+            <i class="fas fa-check-circle fa-2x"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-3">
+    <div class="card bg-info text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4 class="card-title">{{ statistics.pourcentageSortie }}%</h4>
+            <p class="card-text">
+              <span *ngIf="userRole === 'DOUANE'">Taux Validation</span>
+              <span *ngIf="userRole !== 'DOUANE'">Taux de Sortie</span>
+            </p>
+          </div>
+          <div class="align-self-center">
+            <i class="fas fa-percentage fa-2x"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-4">
+  <!-- Graphique Conteneurs par Type -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="card-title mb-0">
+          <i class="fas fa-chart-bar me-2"></i>
+          Conteneurs Sorties par Type
+        </h5>
+      </div>
+      <div class="card-body">
+<div *ngIf="chartData.conteneursByType && chartData.conteneursByType.length > 0 && !loading; else noDataType">
+         <div *ngFor="let item of chartData.conteneursByType; trackBy: trackByName" class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-medium">{{ item.name }}</span>
+              <span class="badge rounded-pill" 
+                    [style.background-color]="item.color"
+                    [style.color]="item.color === '#ffc107' ? '#000' : '#fff'">
+                {{ item.value }}
+              </span>
+            </div>
+            <div class="progress" style="height: 25px;">
+              <div class="progress-bar" 
+                   [style.background-color]="item.color"
+                   [style.width.%]="getTotalContainerTypes() > 0 ? (item.value / getTotalContainerTypes()) * 100 : 0"
+                   role="progressbar"
+                   [attr.aria-valuenow]="item.value"
+                   [attr.aria-valuemin]="0"
+                   [attr.aria-valuemax]="getTotalContainerTypes()">
+                <span class="text-white fw-bold" *ngIf="item.value > 0">
+                  {{ item.value }}
+                </span>
+              </div>
+            </div>
+            <small class="text-muted">
+              {{ getTotalContainerTypes() > 0 ? ((item.value / getTotalContainerTypes()) * 100).toFixed(1) : 0 }}%
+            </small>
+          </div>
+          
+          <!-- Résumé total -->
+          <hr class="my-3">
+          <div class="d-flex justify-content-between">
+            <strong>Total:</strong>
+            <strong class="text-primary">{{ getTotalContainerTypes() }} conteneurs</strong>
+          </div>
+        </div>
+        
+        <ng-template #noDataType>
+          <div class="text-center text-muted py-4">
+            <i class="fas fa-inbox fa-2x mb-2"></i>
+            <p class="mb-0">Aucun conteneur par type</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graphique Conteneurs par Statut -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="card-title mb-0">
+          <i class="fas fa-chart-pie me-2"></i>
+          Conteneurs par Statut
+        </h5>
+      </div>
+      <div class="card-body">
+        <div *ngIf="chartData.conteneursByStatus && chartData.conteneursByStatus.length > 0; else noDataStatus">
+          <div *ngFor="let item of chartData.conteneursByStatus; trackBy: trackByName" class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-medium">
+                <i class="fas fa-circle me-1" [style.color]="item.color"></i>
+                {{ item.name }}
+              </span>
+              <span class="badge rounded-pill" 
+                    [style.background-color]="item.color"
+                    [style.color]="item.color === '#ffc107' ? '#000' : '#fff'">
+                {{ item.value }}
+              </span>
+            </div>
+            <div class="progress" style="height: 25px;">
+              <div class="progress-bar" 
+                   [style.background-color]="item.color"
+                   [style.width.%]="getTotalContainerStatus() > 0 ? (item.value / getTotalContainerStatus()) * 100 : 0"
+                   role="progressbar"
+                   [attr.aria-valuenow]="item.value"
+                   [attr.aria-valuemin]="0"
+                   [attr.aria-valuemax]="getTotalContainerStatus()">
+                <span class="text-white fw-bold" *ngIf="item.value > 0">
+                  {{ item.value }}
+                </span>
+              </div>
+            </div>
+            <small class="text-muted">
+              {{ getTotalContainerStatus() > 0 ? ((item.value / getTotalContainerStatus()) * 100).toFixed(1) : 0 }}%
+            </small>
+          </div>
+          
+          <!-- Résumé total -->
+          <hr class="my-3">
+          <div class="d-flex justify-content-between">
+            <strong>Total:</strong>
+            <strong class="text-success">{{ getTotalContainerStatus() }} conteneurs</strong>
+          </div>
+        </div>
+        
+        <ng-template #noDataStatus>
+          <div class="text-center text-muted py-4">
+            <i class="fas fa-inbox fa-2x mb-2"></i>
+            <p class="mb-0">Aucun conteneur par statut</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ✅ FORMULAIRE DE RECHERCHE -->
+<div class="card shadow mb-4">
+  <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+    <h4 class="mb-0">
+      <i class="fas fa-search me-2"></i>Recherche et Filtres
+    </h4>
+    <div class="d-flex gap-2">
+     
+      <button class="btn btn-light btn-sm" (click)="resetFilters()">
+        <i class="fas fa-refresh me-1"></i>Réinitialiser
+      </button>
+    </div>
+  </div>
+  <div class="card-body">
+    <form [formGroup]="searchForm">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label for="keyword" class="form-label">Recherche globale</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-search"></i></span>
+            <input type="text" id="keyword" formControlName="keyword" class="form-control" placeholder="Numéro, référence, chauffeur...">
+          </div>
+          <small class="text-muted">Recherche dans tous les champs</small>
+        </div>
+        
+        <div class="col-md-2" *ngIf="interface.showCodeDeclarantFilter">
+          <label for="codeDeclarant" class="form-label">
+            Code déclarant
+            <span class="text-info" *ngIf="userRole === 'DG' || userRole === 'ADMIN'|| userRole === 'DOUANE' || userRole === 'CHEF_LIVREUR'"> (optionnel)</span>
+          </label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-user"></i></span>
+            <input type="text" id="codeDeclarant" formControlName="codeDeclarant" class="form-control" placeholder="Code déclarant" maxlength="50">
+          </div>
+          <small class="text-muted" *ngIf="userRole === 'DG' || userRole === 'ADMIN'|| userRole === 'DOUANE'">
+            Vide = tous les déclarants
+          </small>
+        </div>
+
+        <div class="col-md-2" *ngIf="!interface.showCodeDeclarantFilter && isFilteredAccess">
+          <label class="form-label">Votre accès</label>
+          <div class="input-group">
+            <span class="input-group-text bg-warning"><i class="fas fa-lock"></i></span>
+            <input type="text" class="form-control bg-light" value="Accès restreint" readonly disabled>
+          </div>
+          <small class="text-warning">Données filtrées selon votre rôle</small>
+        </div>
+        
+        <div class="col-md-2">
+          <label for="startDate" class="form-label">Date début</label>
+          <input type="date" id="startDate" class="form-control" formControlName="startDate">
+        </div>
+        
+        <div class="col-md-2">
+          <label for="endDate" class="form-label">Date fin</label>
+          <input type="date" id="endDate" class="form-control" formControlName="endDate">
+        </div>
+        
+        <div class="col-md-3">
+          <label class="form-label">&nbsp;</label>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary" (click)="resetFilters()">
+              <i class="fas fa-redo me-1"></i>Reset
+            </button>
+            <button type="button" class="btn btn-primary" (click)="loadData()">
+              <i class="fas fa-search me-1"></i>Rechercher
+            </button>
+      
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div class="row mt-3">
+      <div class="col-12">
+        <div class="d-flex align-items-center justify-content-between">
+          <div class="d-flex gap-3">
+            <span class="badge bg-info">Total RDV: {{ declarations.length }}</span>
+            <span class="badge bg-success">Conteneurs uniques: {{ getUniqueContainers().length }}</span>
+            <span class="badge" [class.bg-danger]="userRole === 'DG'" [class.bg-warning]="userRole === 'DECLARANT'" [class.bg-info]="userRole === 'DOUANE'" [class.bg-info]="userRole === 'CHEF_LIVREUR'" [class.bg-dark]="userRole === 'ADMIN'">{{ userRole }}</span>
+          </div>
+          
+          <div *ngIf="loading" class="d-flex align-items-center">
+            <div class="spinner-border spinner-border-sm text-primary me-2" role="status">
+              <span class="visually-hidden">Chargement...</span>
+            </div>
+            <span class="text-muted">Chargement...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ LISTE DES CONTENEURS SORTIS -->
+<div class="card shadow">
+  <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h4 class="mb-1">Liste des Conteneurs Sortis</h4>
+        <span class="badge bg-info text-white" style="padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem;">
+          {{ getUniqueContainers().length }} conteneur(s) physiques  sur {{ declarations.length }} rendez-vous
+        </span>
+        <ng-container *ngFor="let container of getUniqueContainers(); trackBy: trackByContainer; let i = index"></ng-container>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-light btn-sm" (click)="refreshData()">
+          <i class="fas fa-sync-alt me-2"></i>Actualiser
+        </button>
+        <button class="btn btn-success btn-sm" (click)="exportContainerData()">
+          <i class="fas fa-file-excel me-2"></i>Export Excel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0" style="font-size: 0.9rem;">
+        <thead style="background: #f8f9fa;">
+          <tr>
+            <th style="width: 12%; padding: 1rem 0.75rem; font-weight: 600; color: #495057; border: none;">Référence / RDV</th>
+            <th style="width: 10%; padding: 1rem 0.75rem; font-weight: 600; color: #495057; border: none;">Numéro Conteneur</th>
+            <th style="width: 12%; padding: 1rem 0.75rem; font-weight: 600; color: #495057; border: none;">Chauffeur</th>
+            <th style="width: 10%; padding: 1rem 0.75rem; font-weight: 600; color: #495057; border: none;">Destination</th>
+            <th style="width: 8%; padding: 1rem 0.75rem; font-weight: 600; color: #495057; border: none;">Quittance</th>
+            <th style="width: 10%; padding: 1rem 0.75rem; font-weight: 600; color: #495057; border: none;">Commune</th>
+            <th style="width: 10%; padding: 1rem 0.75rem; font-weight: 600; color: #495057; border: none;">Immatriculation</th>
+            <th style="width: 8%; padding: 1rem 0.75rem; font-weight: 600; color: #495057; border: none;">Compagnie</th>
+            <th style="width: 6%; padding: 1rem 0.75rem; font-weight: 600; color: #495057; border: none;">Statut</th>
+            <th style="width: 10%; padding: 1rem 0.75rem; font-weight: 600; color: #495057; border: none;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let container of getUniqueContainers(); let i = index">
+            <tr style="transition: background-color 0.2s ease;" onmouseover="this.style.backgroundColor='#f8f9ff'" onmouseout="this.style.backgroundColor=''">
+              
+              <td style="padding: 1rem 0.75rem; vertical-align: middle; border: none; border-bottom: 1px solid #eee; line-height: 1.3;">
+                <a href="#" style="color: #0066cc; text-decoration: none; font-weight: 500;">{{ container.parentData.reference }}</a><br>
+                <small class="text-muted">RDV: {{ container.parentData.numero }}</small><br>
+                <small class="text-muted">Déct: {{ container.parentData.referenceDeclaration }}</small>
+              </td>
+              
+              <td style="padding: 1rem 0.75rem; vertical-align: middle; border: none; border-bottom: 1px solid #eee;">
+                <span style="padding: 0.3rem 0.7rem; border-radius: 15px; font-size: 0.8rem; font-weight: 500; background: #e3f2fd; color: #1976d2; border: 1px solid #bbdefb;">
+                  {{ container.numeroConteneur }}
+                </span>
+              </td>
+              
+              <td style="padding: 1rem 0.75rem; vertical-align: middle; border: none; border-bottom: 1px solid #eee; line-height: 1.3;">
+                {{ container.parentData.nomcompletDriver }}<br>
+                <small class="text-muted">{{ container.parentData.phoneDriver }}</small><br>
+                <small class="text-muted">{{ container.parentData.permitDriver }}</small>
+              </td>
+              
+              <td style="padding: 1rem 0.75rem; vertical-align: middle; border: none; border-bottom: 1px solid #eee;">
+                <span class="badge bg-secondary">{{ container.parentData.destination }}</span>
+              </td>
+              
+              <td style="padding: 1rem 0.75rem; vertical-align: middle; border: none; border-bottom: 1px solid #eee;">
+                {{ container.parentData.quittance }}
+              </td>
+              
+              <td style="padding: 1rem 0.75rem; vertical-align: middle; border: none; border-bottom: 1px solid #eee;">
+                {{ container.parentData.commune }}
+              </td>
+              
+              <td style="padding: 1rem 0.75rem; vertical-align: middle; border: none; border-bottom: 1px solid #eee;">
+                {{ container.parentData.immarticulation }}
+              </td>
+              
+              <td style="padding: 1rem 0.75rem; vertical-align: middle; border: none; border-bottom: 1px solid #eee;">
+                {{ container.parentData.compagnie }}
+              </td>
+              
+              <td style="padding: 1rem 0.75rem; vertical-align: middle; border: none; border-bottom: 1px solid #eee;">
+                <span class="badge bg-success">Sorti</span>
+              </td>
+              
+              <td style="padding: 1rem 0.75rem; vertical-align: middle; border: none; border-bottom: 1px solid #eee;">
+                <button class="btn btn-sm me-1" 
+                        style="padding: 0.4rem 0.8rem; border-radius: 6px; font-size: 0.85rem; background: #f0f9ff; color: #0369a1; border: 1px solid #e0f2fe; transition: all 0.2s ease;"
+                        (click)="openModal(content, container.parentData)"
+                        onmouseover="this.style.backgroundColor='#0369a1'; this.style.color='white'"
+                        onmouseout="this.style.backgroundColor='#f0f9ff'; this.style.color='#0369a1'">
+                  <i class="fas fa-eye">detail</i>
+                </button>
+                <button class="btn btn-sm" 
+                        style="padding: 0.4rem 0.8rem; border-radius: 6px; font-size: 0.85rem; background: #f0f9ff; color: #0369a1; border: 1px solid #e0f2fe; transition: all 0.2s ease;"
+                        *ngIf="canModifyCodeDeclarant()"
+                        onmouseover="this.style.backgroundColor='#0369a1'; this.style.color='white'"
+                        onmouseout="this.style.backgroundColor='#f0f9ff'; this.style.color='#0369a1'">
+                  <i class="fas fa-edit"></i>
+                </button>
+              </td>
+            </tr>
+          </ng-container>
+          
+          <tr *ngIf="getUniqueContainers().length === 0 && !loading">
+            <td colspan="12" class="text-center py-4">
+              <div class="d-flex flex-column align-items-center">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Aucun conteneur trouvé</h5>
+                <p class="text-muted mb-3">Essayez de modifier vos critères de recherche</p>
+                <button class="btn btn-outline-primary" (click)="resetFilters()">
+                  <i class="fas fa-refresh me-1"></i>Réinitialiser les filtres
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card-footer bg-light">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <span class="text-muted">
+          {{ getUniqueContainers().length }} conteneur(s) unique(s) 
+          <span *ngIf="isFilteredAccess" class="text-warning"> • Vue filtrée selon votre rôle</span>
+        </span>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <small class="text-muted me-2">Taille:</small>
+        <select class="form-select form-select-sm" style="width: auto;" (change)="onPageSizeChange($event)" [value]="pageSize">
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+          <option [value]="50">50</option>
+          <option [value]="100">100</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ MODAL DÉTAILS -->
+<ng-template #content role="document" let-modal>
+  <div class="modal-header bg-primary text-white">
+    <h5 class="modal-title">{{ title }}</h5>
+    <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss('Cross click')"></button>
+  </div>
+  <div class="modal-body">
+    <div class="row" *ngIf="parentProperty">
+      <div class="col-md-6">
+        <div class="mb-3">
+          <label class="fw-bold">Numéro RDV:</label>
+          <p class="mb-0">{{ parentProperty.numero || 'N/A' }}</p>
+        </div>
+        <div class="mb-3">
+          <label class="fw-bold">Référence:</label>
+          <p class="mb-0">{{ parentProperty.reference || 'N/A' }}</p>
+        </div>
+        <div class="mb-3">
+          <label class="fw-bold">Chauffeur:</label>
+          <p class="mb-0">{{ parentProperty.nomcompletDriver || 'N/A' }}</p>
+        </div>
+        <div class="mb-3">
+          <label class="fw-bold">Téléphone:</label>
+          <p class="mb-0">{{ parentProperty.phoneDriver || 'N/A' }}</p>
+        </div>
+  
+      </div>
+      <div class="col-md-6">
+        <div class="mb-3">
+          <label class="fw-bold">Permis:</label>
+          <p class="mb-0">{{ parentProperty.permitDriver || 'N/A' }}</p>
+        </div>
+        <div class="mb-3">
+          <label class="fw-bold">Destination:</label>
+          <p class="mb-0">{{ parentProperty.destination || 'N/A' }}</p>
+        </div>
+        <div class="mb-3">
+          <label class="fw-bold">Immatriculation:</label>
+          <p class="mb-0">{{ parentProperty.immarticulation || 'N/A' }}</p>
+        </div>
+        <div class="mb-3">
+          <label class="fw-bold">Commune:</label>
+          <p class="mb-0">{{ parentProperty.commune || 'N/A' }}</p>
+        </div>
+        <div class="mb-3">
+          <label class="fw-bold">Date de sortie:</label>
+          <p class="mb-0">{{ formatDate(parentProperty.dateSortie) || 'Non défini' }}</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="mt-4" *ngIf="parentProperty && parentProperty.detailAffectationConteneurDtos">
+      <h6 class="fw-bold mb-3">Conteneurs associés:</h6>
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered">
+          <thead class="table-light">
+            <tr>
+              <th>Numéro Conteneur</th>
+              <th>Référence Manifeste</th>
+              <th>Titre Transport</th>
+            </tr>
+          </thead>
+          <tbody>
+              <tr *ngFor="let detail of getContainersForRDV(parentProperty.uuid); trackBy: trackByContainer">
+              <td>
+                <span class="badge bg-primary">{{ detail.numeroConteneur }}</span>
+              </td>
+              <td>{{ detail.refmanifeste || 'N/A' }}</td>
+              <td>{{ detail.titreTransport || 'N/A' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Fermer</button>
+    <button type="button" class="btn btn-primary" (click)="exportContainerData()">
+      <i class="fas fa-download me-1"></i>Exporter cette donnée
+    </button>
+  </div>
+  <style>
+/* Optimisations CSS pour performances */
+.table-hover tbody tr:hover {
+  background-color: #f8f9ff;
+}
+
+.card {
+  will-change: transform;
+}
+
+.progress-bar {
+  transition: width 0.3s ease;
+}
+
+/* Désactiver les animations coûteuses sur mobile */
+@media (max-width: 768px) {
+  .table-hover tbody tr {
+    transition: none;
+  }
+  
+  .progress-bar {
+    transition: none;
+  }
+}
+
+/* Optimisation scroll */
+.table-responsive {
+  -webkit-overflow-scrolling: touch;
+}
+</style>
+</ng-template>

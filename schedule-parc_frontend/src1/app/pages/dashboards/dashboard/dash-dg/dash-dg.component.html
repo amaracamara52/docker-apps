@@ -1,0 +1,381 @@
+<!-- dash-dg.component.html - Version optimisée -->
+<div class="dashboard-container">
+  
+  <!-- En-tête du tableau de bord -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="h3 mb-0">{{ dashboardData && dashboardData.titreTableauDeBord || 'Tableau de bord' }}</h1>
+          <p class="text-muted mb-0" *ngIf="dashboardData && dashboardData.messageContextuel">
+            {{ dashboardData.messageContextuel }}
+          </p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-primary" (click)="refreshData()" [disabled]="isLoading">
+            <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            <i *ngIf="!isLoading" class="fas fa-sync-alt me-1"></i> 
+            {{ isLoading ? 'Actualisation...' : 'Actualiser' }}
+          </button>
+          <button class="btn btn-primary" (click)="exportData()" [disabled]="!dashboardData">
+            <i class="fas fa-download me-1"></i> Exporter
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerte d'erreur -->
+  <div class="row mb-4" *ngIf="error">
+    <div class="col-12">
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        {{ error }}
+        <button type="button" class="btn-close" (click)="error = null"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-filter"></i> Filtres
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label">Code déclarant</label>
+              <div class="position-relative">
+                <input type="text" 
+                       class="form-control" 
+                       [(ngModel)]="codeDeclarantSearch"
+                       (ngModelChange)="onSearchChange($event)"
+                       placeholder="Rechercher par code déclarant"
+                       [disabled]="isLoading">
+                <div *ngIf="isLoading" class="position-absolute top-50 end-0 translate-middle-y me-3">
+                  <div class="spinner-border spinner-border-sm text-primary" role="status">
+                    <span class="visually-hidden">Recherche...</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Date de début</label>
+              <input type="date" 
+                     class="form-control" 
+                     [(ngModel)]="dateDebutString"
+                     name="dateDebut">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Date de fin</label>
+              <input type="date" 
+                     class="form-control" 
+                     [(ngModel)]="dateFinString"
+                     name="dateFin">
+            </div>
+            <div class="col-md-3 d-flex align-items-end gap-2">
+              <button class="btn btn-primary" (click)="filterByDate()" [disabled]="isLoading">
+                <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                <i *ngIf="!isLoading" class="fas fa-search me-1"></i> 
+                {{ isLoading ? 'Filtrage...' : 'Filtrer' }}
+              </button>
+              <button class="btn btn-outline-secondary" (click)="clearFilters()" [disabled]="isLoading">
+                <i class="fas fa-times me-1"></i> Effacer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cartes statistiques -->
+  <div class="row mb-3 stat-cards">
+    <!-- Spinner de chargement pour les cartes -->
+    <div class="col-12" *ngIf="isLoading && !dashboardData">
+      <div class="d-flex justify-content-center py-5">
+        <div class="text-center">
+          <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Chargement...</span>
+          </div>
+          <p class="text-muted">Chargement des statistiques...</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Cartes statistiques -->
+    <ng-container *ngIf="dashboardData">
+      <div class="col-6 col-md-4 col-lg-3 col-xl-2 mb-3" *ngFor="let card of statCards; trackBy: trackByCard">
+        <div class="card h-100 stat-card">
+          <div class="card-body py-3">
+            <div class="d-flex align-items-center mb-2">
+              <i class="{{ card.icon }} me-2 text-{{ card.color }}"></i>
+              <span class="text-muted small">{{ card.title }}</span>
+            </div>
+            <div class="h4 mb-0">{{ card.value | number }}</div>
+            <div class="text-muted small">{{ card.description }}</div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- Graphique et informations supplémentaires -->
+  <div class="row mb-4">
+    <!-- Spinner de chargement principal -->
+    <div class="col-12" *ngIf="isLoading && !dashboardData">
+      <div class="d-flex justify-content-center py-5">
+        <div class="text-center">
+          <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Chargement...</span>
+          </div>
+          <p class="text-muted">Chargement du tableau de bord...</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Contenu principal -->
+    <div class="col-12" *ngIf="dashboardData">
+      <div class="row">
+        <div class="col-md-8">
+          
+          <!-- 🔥 NOUVEAU COMPOSANT ÉVOLUTION GRAPHIQUE -->
+      <app-evolution-graphique 
+      [evolutionJournaliere]="evolutionJournaliere"
+      [configurationGraphique]="configurationGraphique"
+      [isLoading]="isLoadingEvolution">
+      </app-evolution-graphique>
+          
+        </div>
+        
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-header py-2"><strong>Résumé</strong></div>
+            <div class="card-body">
+              <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-muted">Période</span>
+                <span>{{ formatDate(dashboardData.dateDebut) }} - {{ formatDate(dashboardData.dateFin) }}</span>
+              </div>
+              <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-muted">Déclarant</span>
+                <span>{{ dashboardData.codeDeclarantFiltre || 'Tous' }}</span>
+              </div>
+              <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-muted">Rôle</span>
+                <span>{{ dashboardData.roleUtilisateur }}</span>
+              </div>
+              <div class="d-flex justify-content-between py-1">
+                <span class="text-muted">Total éléments</span>
+                <span>{{ dashboardData.listeConteneursSortis.page.totalElements | number }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🔥 NOUVEAU COMPOSANT DESTINATIONS CONTENEURS -->
+  <div *ngIf="showDestinationsSection">
+    <!-- Spinner pour les destinations -->
+    <div class="row mb-4" *ngIf="isLoadingDestinations">
+      <div class="col-12">
+        <div class="d-flex justify-content-center py-4">
+          <div class="text-center">
+            <div class="spinner-border text-info mb-2" role="status" style="width: 2rem; height: 2rem;">
+              <span class="visually-hidden">Chargement...</span>
+            </div>
+            <p class="text-muted small">Chargement des statistiques de destinations...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Composant destinations -->
+    <app-destinations-conteneurs 
+    [statistiquesDestinations]="statistiquesDestinations"
+    [isLoading]="isLoadingDestinations"
+    [showSection]="showDestinationsSection">
+    </app-destinations-conteneurs>
+  </div>
+
+  <!-- Message si pas de données -->
+  <div class="row mb-4" *ngIf="dashboardData && dashboardData.listeConteneursSortis.data.length === 0 && !isLoading">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body text-center py-5">
+          <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+          <h5 class="text-muted">Aucun conteneur trouvé</h5>
+          <p class="text-muted">Aucun conteneur ne correspond aux critères de recherche sélectionnés.</p>
+          <button class="btn btn-outline-primary" (click)="clearFilters()">
+            <i class="fas fa-refresh"></i> Réinitialiser les filtres
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal de détail conteneur -->
+<div class="modal fade" 
+     [class.show]="showModal" 
+     [style.display]="showModal ? 'block' : 'none'"
+     tabindex="-1" 
+     *ngIf="showModal && selectedConteneur">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-truck"></i> Détail du Conteneur - {{ selectedConteneur.reference }}
+        </h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Informations générales -->
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <h6 class="text-primary mb-3">Informations Transport</h6>
+            <table class="table table-sm">
+              <tr>
+                <td><strong>Référence:</strong></td>
+                <td>{{ selectedConteneur.reference }}</td>
+              </tr>
+              <tr>
+                <td><strong>Numéro RDV:</strong></td>
+                <td><span class="badge bg-info">{{ selectedConteneur.numero }}</span></td>
+              </tr>
+              <tr>
+                <td><strong>Chauffeur:</strong></td>
+                <td>{{ selectedConteneur.nomcompletDriver }}</td>
+              </tr>
+              <tr>
+                <td><strong>Téléphone:</strong></td>
+                <td>{{ selectedConteneur.phoneDriver }}</td>
+              </tr>
+              <tr>
+                <td><strong>Permis:</strong></td>
+                <td>{{ selectedConteneur.permitDriver }}</td>
+              </tr>
+            </table>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-success mb-3">Informations Destination</h6>
+            <table class="table table-sm">
+              <tr>
+                <td><strong>Destination:</strong></td>
+                <td>{{ selectedConteneur.destination }}</td>
+              </tr>
+              <tr>
+                <td><strong>Commune:</strong></td>
+                <td>{{ selectedConteneur.commune }}</td>
+              </tr>
+              <tr>
+                <td><strong>Immatriculation:</strong></td>
+                <td><span class="badge bg-secondary">{{ selectedConteneur.immarticulation }}</span></td>
+              </tr>
+              <tr>
+                <td><strong>Compagnie:</strong></td>
+                <td>{{ selectedConteneur.compagnie }}</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- Liste des conteneurs physiques -->
+        <div class="mb-4">
+          <h6 class="text-info mb-3">Conteneurs Physiques ({{ getGroupedContainers(selectedConteneur).length }})</h6>
+          <div class="table-responsive">
+            <table class="table table-striped table-sm">
+              <thead class="table-light">
+                <tr>
+                  <th>Numéro Conteneur</th>
+                  <th>Nombre de Colis</th>
+                  <th>Poids Total (kg)</th>
+                  <th>Type Principal</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let groupe of getGroupedContainers(selectedConteneur)">
+                  <td>
+                    <strong class="text-primary">{{ groupe.numeroConteneur }}</strong>
+                  </td>
+                  <td>
+                    <span class="badge bg-warning">{{ groupe.nombreColis }}</span>
+                  </td>
+                  <td>
+                    <strong>{{ groupe.poidsTotal | number:'1.2-2' }} kg</strong>
+                  </td>
+                  <td>{{ groupe.typePrincipal }}</td>
+                  <td>
+                    <span class="badge" 
+                          [ngClass]="groupe.statusGlobal ? 'bg-success' : 'bg-danger'">
+                      {{ groupe.statusGlobal ? 'Actif' : 'Problème' }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Détails des colis -->
+        <div class="mb-4">
+          <h6 class="text-warning mb-3">Détail des Colis ({{ selectedConteneur.detailAffectationConteneurDtos.length }})</h6>
+          <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+            <table class="table table-striped table-sm">
+              <thead class="table-light sticky-top">
+                <tr>
+                  <th>Conteneur</th>
+                  <th>Type</th>
+                  <th>Nature</th>
+                  <th>Poids Net</th>
+                  <th>Référence</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let detail of selectedConteneur.detailAffectationConteneurDtos">
+                  <td>{{ detail.numeroConteneur }}</td>
+                  <td>{{ detail.typecolis }}</td>
+                  <td>{{ detail.naturecolis }}</td>
+                  <td><strong>{{ detail.poidNet | number:'1.2-2' }} kg</strong></td>
+                  <td>{{ detail.refBonsortie }}</td>
+                  <td>
+                    <span class="badge" 
+                          [ngClass]="detail.status ? 'bg-success' : 'bg-danger'">
+                      {{ detail.status ? 'Actif' : 'Inactif' }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeModal()">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Backdrop modal -->
+<div class="modal-backdrop fade" 
+     [class.show]="showModal" 
+     *ngIf="showModal" 
+     (click)="closeModal()"></div>
+
+<!-- Animation de camion -->
+<app-truck-animation></app-truck-animation>
+
+<!-- Styles CSS additionnels supprimés pour une mise en forme classique Bootstrap -->

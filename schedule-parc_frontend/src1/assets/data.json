@@ -1,0 +1,82 @@
+[
+    {
+      "id": "1",
+      "numero": "CONT12345678",
+      "type": "Standard",
+      "taille": "20'",
+      "dateArrivee": "2025-02-15T00:00:00",
+      "dateSortie": "2025-03-10T00:00:00",
+      "client": "Transport Maritime SA",
+      "statut": "sorti",
+      "destination": "Douala"
+    },
+    {
+      "id": "2",
+      "numero": "CONT23456789",
+      "type": "Réfrigéré",
+      "taille": "40'",
+      "dateArrivee": "2025-03-01T00:00:00",
+      "client": "Import Export SARL",
+      "statut": "en attente"
+    },
+    {
+      "id": "3",
+      "numero": "CONT34567890",
+      "type": "Open Top",
+      "taille": "40'",
+      "dateArrivee": "2025-03-12T00:00:00",
+      "dateSortie": "2025-04-05T00:00:00",
+      "client": "Cargo Shipping Inc",
+      "statut": "sorti",
+      "destination": "Lagos"
+    },
+    {
+      "id": "4",
+      "numero": "CONT45678901",
+      "type": "Flat Rack",
+      "taille": "20'",
+      "dateArrivee": "2025-03-20T00:00:00",
+      "client": "Logistique Express",
+      "statut": "en attente"
+    },
+    {
+      "id": "5",
+      "numero": "CONT56789012",
+      "type": "Standard",
+      "taille": "20'",
+      "dateArrivee": "2025-04-01T00:00:00",
+      "client": "Global Trading Co",
+      "statut": "en attente"
+    },
+    {
+      "id": "6",
+      "numero": "CONT67890123",
+      "type": "Réfrigéré",
+      "taille": "40'",
+      "dateArrivee": "2025-01-15T00:00:00",
+      "dateSortie": "2025-02-20T00:00:00",
+      "client": "Fresh Produce Ltd",
+      "statut": "sorti",
+      "destination": "Accra"
+    },
+    {
+      "id": "7",
+      "numero": "CONT78901234",
+      "type": "Open Top",
+      "taille": "20'",
+      "dateArrivee": "2025-02-28T00:00:00",
+      "dateSortie": "2025-03-25T00:00:00",
+      "client": "Heavy Machinery Inc",
+      "statut": "sorti",
+      "destination": "Abidjan"
+    },
+    {
+      "id": "8",
+      "numero": "CONT89012345",
+      "type": "Standard",
+      "taille": "40'",
+      "dateArrivee": "2025-03-10T00:00:00",
+      "client": "International Traders",
+      "statut": "en attente"
+    }
+]

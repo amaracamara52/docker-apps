@@ -1,0 +1,289 @@
+<div class="container-fluid">
+  <div class="row">
+    <!-- Sidebar avec photo de profil -->
+    <div class="col-12 col-md-4 mb-3 mb-md-0">
+      <div class="card">
+        <div class="card-body">
+          <div class="text-center">
+            <div class="user-profile">
+              <img [src]="imagePreview || 'assets/images/rdv/avatar.png'" 
+                   alt="Photo de profil" 
+                   class="rounded-circle user-profile-image img-fluid"
+                   style="width: 120px; height: 120px; object-fit: cover;">
+            </div>
+            <div class="mt-3">
+              <h5 class="mb-1">{{ currentUser?.prenom }} {{ currentUser?.nom }}</h5>
+              <p class="text-muted mb-3">{{ currentUser?.email }}</p>
+              
+              <label class="btn btn-outline-secondary mb-2">
+                <i class="ri-camera-line me-1"></i> Choisir une photo
+                <input type="file" class="d-none" accept="image/*" (change)="onFileChange($event)">
+              </label>
+              <button class="btn btn-primary ms-2" 
+                      (click)="uploadPhoto()" 
+                      [disabled]="!selectedFile">
+                <i class="ri-upload-line me-1"></i>Mettre à jour
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenu principal avec onglets -->
+    <div class="col-12 col-md-8">
+      <div class="card">
+        <div class="card-body">
+          <!-- Onglets -->
+          <ul class="nav nav-tabs nav-justified mb-4" role="tablist">
+            <li class="nav-item">
+              <button class="nav-link" 
+                      [class.active]="activeTab === 'profile'"
+                      (click)="setActiveTab('profile')"
+                      type="button">
+                <i class="ri-user-line me-2"></i>Profil
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link" 
+                      [class.active]="activeTab === 'password'"
+                      (click)="setActiveTab('password')"
+                      type="button">
+                <i class="ri-lock-line me-2"></i>Mot de passe
+              </button>
+            </li>
+            <!-- <li class="nav-item">
+              <button class="nav-link" 
+                      [class.active]="activeTab === 'settings'"
+                      (click)="setActiveTab('settings')"
+                      type="button">
+                <i class="ri-settings-line me-2"></i>Paramètres
+              </button>
+            </li> -->
+          </ul>
+
+          <!-- Messages d'alerte -->
+          <div *ngIf="message" class="alert" 
+               [ngClass]="{'alert-success': type==='success', 'alert-danger': type==='danger'}">
+            <i class="ri-information-line me-2"></i>{{ message }}
+          </div>
+
+          <!-- Onglet Profil -->
+          <div *ngIf="activeTab === 'profile'" class="tab-content">
+            <h5 class="mb-4">
+              <i class="ri-user-line me-2"></i>Informations du profil
+            </h5>
+            
+            <form [formGroup]="profileForm" (ngSubmit)="onSubmitProfile()">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Prénom <span class="text-danger">*</span></label>
+                  <input type="text" 
+                         class="form-control" 
+                         formControlName="prenom"
+                         placeholder="Votre prénom">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Nom <span class="text-danger">*</span></label>
+                  <input type="text" 
+                         class="form-control" 
+                         formControlName="nom"
+                         placeholder="Votre nom">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Email <span class="text-danger">*</span></label>
+                  <input type="email" 
+                         class="form-control" 
+                         formControlName="email"
+                         placeholder="votre@email.com">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Téléphone</label>
+                  <input type="tel" 
+                         class="form-control" 
+                         formControlName="telephone"
+                         placeholder="Votre numéro de téléphone">
+                </div>
+                <!-- <div class="col-12 mb-3">
+                  <label class="form-label">Adresse</label>
+                  <textarea class="form-control" 
+                            formControlName="adresse"
+                            rows="3"
+                            placeholder="Votre adresse complète"></textarea>
+                </div> -->
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Code Déclarant</label>
+                  <input type="text" 
+                         class="form-control" 
+                         formControlName="codeDeclarant"
+                         placeholder="Code déclarant"
+                         readonly>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Code NIF</label>
+                  <input type="text" 
+                         class="form-control" 
+                         formControlName="codeNif"
+                         placeholder="Code NIF"
+                         readonly>
+                </div>
+                <div class="col-12">
+                  <button type="submit" 
+                          class="btn btn-primary" 
+                          [disabled]="isLoading">
+                    <span *ngIf="!isLoading">
+                      <i class="ri-save-line me-2"></i>Enregistrer les modifications
+                    </span>
+                    <span *ngIf="isLoading">
+                      <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                      Enregistrement...
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Onglet Mot de passe -->
+          <div *ngIf="activeTab === 'password'" class="tab-content">
+            <h5 class="mb-4">
+              <i class="ri-lock-line me-2"></i>Modifier le mot de passe
+            </h5>
+            
+            <form [formGroup]="passwordForm" (ngSubmit)="onSubmitPassword()">
+              <div class="row">
+                <div class="col-12 mb-3">
+                  <label class="form-label">Mot de passe actuel <span class="text-danger">*</span></label>
+                  <div class="position-relative auth-pass-inputgroup">
+                    <input [type]="fieldTextTypeOld ? 'text' : 'password'" 
+                           class="form-control pe-5" 
+                           formControlName="oldPassword" 
+                           placeholder="Saisir le mot de passe actuel"
+                           [class.is-invalid]="submitted && f['oldPassword'].errors">
+                    <button class="btn btn-link position-absolute end-0 top-0 text-muted" 
+                            type="button" 
+                            (click)="toggleFieldTextType('old')">
+                      <i class="ri" [class.ri-eye-off-line]="!fieldTextTypeOld" [class.ri-eye-line]="fieldTextTypeOld"></i>
+                    </button>
+                  </div>
+                  <div *ngIf="submitted && f['oldPassword'].errors" class="invalid-feedback d-block">
+                    Le mot de passe actuel est requis
+                  </div>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Nouveau mot de passe <span class="text-danger">*</span></label>
+                  <div class="position-relative auth-pass-inputgroup">
+                    <input [type]="fieldTextTypeNew ? 'text' : 'password'" 
+                           class="form-control pe-5" 
+                           formControlName="newPassword" 
+                           placeholder="Saisir le nouveau mot de passe"
+                           [class.is-invalid]="submitted && f['newPassword'].errors">
+                    <button class="btn btn-link position-absolute end-0 top-0 text-muted" 
+                            type="button" 
+                            (click)="toggleFieldTextType('new')">
+                      <i class="ri" [class.ri-eye-off-line]="!fieldTextTypeNew" [class.ri-eye-line]="fieldTextTypeNew"></i>
+                    </button>
+                  </div>
+                  <div *ngIf="submitted && f['newPassword'].errors" class="invalid-feedback d-block">
+                    <div *ngIf="f['newPassword'].errors['required']">Le nouveau mot de passe est requis</div>
+                    <div *ngIf="f['newPassword'].errors['minlength']">Le mot de passe doit contenir au moins 6 caractères</div>
+                  </div>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Confirmer le mot de passe <span class="text-danger">*</span></label>
+                  <div class="position-relative auth-pass-inputgroup">
+                    <input [type]="fieldTextTypeConfirm ? 'text' : 'password'" 
+                           class="form-control pe-5" 
+                           formControlName="confirmPassword" 
+                           placeholder="Confirmer le nouveau mot de passe"
+                           [class.is-invalid]="submitted && (f['confirmPassword'].errors || passwordForm.errors && passwordForm.errors['mismatch'])">
+                    <button class="btn btn-link position-absolute end-0 top-0 text-muted" 
+                            type="button" 
+                            (click)="toggleFieldTextType('confirm')">
+                      <i class="ri" [class.ri-eye-off-line]="!fieldTextTypeConfirm" [class.ri-eye-line]="fieldTextTypeConfirm"></i>
+                    </button>
+                  </div>
+                  <div *ngIf="submitted && f['confirmPassword'].errors" class="invalid-feedback d-block">
+                    La confirmation du mot de passe est requise
+                  </div>
+                  <div *ngIf="submitted && passwordForm.errors && passwordForm.errors['mismatch']" class="invalid-feedback d-block">
+                    Les mots de passe ne correspondent pas
+                  </div>
+                </div>
+                
+                <div class="col-12">
+                  <button type="submit" 
+                          class="btn btn-primary" 
+                          [disabled]="isLoading">
+                    <span *ngIf="!isLoading">
+                      <i class="ri-save-line me-2"></i>Modifier le mot de passe
+                    </span>
+                    <span *ngIf="isLoading">
+                      <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                      Modification...
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Onglet Paramètres -->
+          <!-- <div *ngIf="activeTab === 'settings'" class="tab-content">
+            <h5 class="mb-4">
+              <i class="ri-settings-line me-2"></i>Paramètres du compte
+            </h5>
+            
+            <div class="row">
+              <div class="col-12">
+                <div class="card border-0 bg-light">
+                  <div class="card-body">
+                    <h6 class="card-title">
+                      <i class="ri-shield-check-line me-2"></i>Sécurité
+                    </h6>
+                    <p class="text-muted mb-3">Gérez les paramètres de sécurité de votre compte</p>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                      <div>
+                        <h6 class="mb-1">Authentification à deux facteurs</h6>
+                        <small class="text-muted">Ajoutez une couche de sécurité supplémentaire</small>
+                      </div>
+                      <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="twoFactorAuth">
+                        <label class="form-check-label" for="twoFactorAuth"></label>
+                      </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                      <div>
+                        <h6 class="mb-1">Notifications par email</h6>
+                        <small class="text-muted">Recevez des notifications importantes par email</small>
+                      </div>
+                      <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                        <label class="form-check-label" for="emailNotifications"></label>
+                      </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                      <div>
+                        <h6 class="mb-1">Sessions actives</h6>
+                        <small class="text-muted">Gérez vos sessions de connexion actives</small>
+                      </div>
+                      <button class="btn btn-outline-primary btn-sm">
+                        <i class="ri-eye-line me-1"></i>Voir
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div> -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

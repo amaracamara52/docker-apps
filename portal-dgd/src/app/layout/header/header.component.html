@@ -1,0 +1,21 @@
+<header class="header">
+  <div class="header__brand">
+    <div class="header__logo" aria-hidden="true">🇬🇳</div>
+    <div>
+      <p class="header__org">Direction Générale des Douanes</p>
+      <h1 class="header__title">Portail DGD</h1>
+    </div>
+  </div>
+
+  @if (auth.isAuthenticated()) {
+    <div class="header__user">
+      <div class="header__user-info">
+        <span class="header__name">{{ auth.getFullName() }}</span>
+        <span class="header__email">{{ auth.getEmail() }}</span>
+      </div>
+      <button type="button" class="btn btn--ghost" (click)="auth.logout()">
+        Déconnexion
+      </button>
+    </div>
+  }
+</header>

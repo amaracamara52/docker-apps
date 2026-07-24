@@ -1,0 +1,125 @@
+<div class="users-page">
+  <div class="container-fluid">
+    <div class="card users-card shadow-sm">
+      <!-- En-tête -->
+      <div class="card-header users-card__header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <div>
+            <h4 class="users-card__title mb-1">
+              <i class="ri-team-line me-2"></i>Gestion des utilisateurs
+            </h4>
+            <p class="users-card__subtitle mb-0">Administration des comptes et des accès</p>
+          </div>
+          <button class="btn btn-primary users-btn-add" (click)="openUserForm()">
+            <i class="ri-add-circle-line me-1"></i>Ajouter un utilisateur
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- Barre de recherche -->
+        <div class="users-toolbar mb-4">
+          <div class="input-group users-search">
+            <span class="input-group-text">
+              <i class="ri-search-line"></i>
+            </span>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Rechercher par nom, email, téléphone..."
+              [(ngModel)]="searchTerm"
+              (input)="onSearch(searchTerm)">
+          </div>
+        </div>
+
+        <!-- Chargement -->
+        <div *ngIf="loading" class="users-loading">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Chargement...</span>
+          </div>
+          <p class="users-loading__text">Chargement des utilisateurs...</p>
+        </div>
+
+        <!-- Tableau -->
+        <div *ngIf="!loading">
+          <div class="table-responsive">
+            <table class="table users-table mb-0">
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Nom d'utilisateur</th>
+                  <th>Nom complet</th>
+                  <th>Email</th>
+                  <th>Numéro de téléphone</th>
+                  <th>Code déclarant</th>
+                  <th>Entreprise</th>
+                  <th>Rôle</th>
+                  <th>Statut</th>
+                  <th class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let user of users">
+                  <td>
+                    <img
+                      [src]="user.photoUrl || 'assets/images/rdv/avatar.png'"
+                      class="users-avatar"
+                      alt="Photo profil">
+                  </td>
+                  <td class="fw-medium">{{ user.username }}</td>
+                  <td>{{ user.prenom }} {{ user.nom }}</td>
+                  <td>{{ user.email }}</td>
+                  <td>{{ user.telephone }}</td>
+                  <td>{{ user.codeDeclarant || '—' }}</td>
+                  <td>{{ user.codeEntreprise || '—' }}</td>
+                  <td>
+                    <span class="users-role-badge">{{ formatRole(user.roles[0]) }}</span>
+                  </td>
+                  <td>
+                    <span class="users-status-badge" [ngClass]="user.enabled ? 'users-status-badge--active' : 'users-status-badge--blocked'">
+                      {{ user.enabled ? 'Actif' : 'Bloqué' }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="users-actions">
+                      <button class="btn btn-sm users-action-btn users-action-btn--edit" (click)="editUser(user)" ngbTooltip="Modifier">
+                        <i class="ri-edit-line"></i>
+                      </button>
+                      <button class="btn btn-sm users-action-btn users-action-btn--lock" (click)="toggleUserBlock(user)" ngbTooltip="{{ user.enabled ? 'Bloquer' : 'Débloquer' }}">
+                        <i [class]="user.enabled ? 'ri-lock-line' : 'ri-lock-unlock-line'"></i>
+                      </button>
+                      <button class="btn btn-sm users-action-btn users-action-btn--delete" (click)="deleteUser(user.uuid!)" ngbTooltip="Supprimer">
+                        <i class="ri-delete-bin-line"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- État vide -->
+          <div *ngIf="users.length === 0" class="users-empty">
+            <i class="ri-user-search-line"></i>
+            <p>Aucun utilisateur trouvé.</p>
+          </div>
+
+          <!-- Pagination -->
+          <div class="users-footer d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4">
+            <span class="users-footer__total">
+              Total : <strong>{{ totalUsers }}</strong> utilisateur(s)
+            </span>
+            <ngb-pagination
+              [collectionSize]="totalUsers"
+              [(page)]="page"
+              [pageSize]="pageSize"
+              [maxSize]="5"
+              [boundaryLinks]="true"
+              (pageChange)="onPageChange($event)">
+            </ngb-pagination>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

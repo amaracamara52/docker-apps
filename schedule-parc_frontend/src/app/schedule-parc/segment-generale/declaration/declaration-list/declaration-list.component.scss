@@ -1,0 +1,484 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+:host {
+  --decl-primary: var(--douane-primary);
+  --decl-primary-dark: var(--douane-primary-dark);
+  --decl-accent: var(--douane-primary-light);
+  --decl-text: var(--douane-text);
+  --decl-text-muted: var(--douane-text-muted);
+  --decl-border: var(--douane-border);
+  --decl-bg: var(--douane-bg);
+  --decl-white: var(--douane-white);
+  --decl-radius: 0.5rem;
+
+  display: block;
+  font-family: var(--douane-font);
+
+  // Élargir la page en compensant le padding du container parent
+  margin-left: calc(var(--bs-gutter-x, 1.5rem) * -0.5);
+  margin-right: calc(var(--bs-gutter-x, 1.5rem) * -0.5);
+  width: calc(100% + var(--bs-gutter-x, 1.5rem));
+  max-width: none;
+}
+
+.declarations-page {
+  padding: 0 0.25rem 1.5rem;
+}
+
+// ── Carte principale ──────────────────────────────────────────
+.declarations-card {
+  width: 100%;
+  max-width: none;
+  border: 1px solid var(--decl-border);
+  border-radius: var(--decl-radius);
+  overflow: hidden;
+}
+
+.declarations-card__header {
+  background: linear-gradient(135deg, var(--decl-white) 0%, var(--decl-bg) 100%);
+  border-bottom: 2px solid var(--decl-border);
+  padding: 1.25rem 1.5rem;
+}
+
+.declarations-card__title {
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--decl-primary);
+  margin: 0;
+
+  i {
+    color: var(--decl-accent);
+  }
+}
+
+.declarations-card__subtitle {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--decl-text-muted);
+}
+
+.declarations-card__body {
+  padding: 1.25rem 1rem;
+}
+
+.declarations-btn-add {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 500;
+  font-size: 0.875rem;
+  background: var(--decl-primary);
+  border-color: var(--decl-primary);
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--decl-primary-dark);
+    border-color: var(--decl-primary-dark);
+  }
+}
+
+// ── Recherche ─────────────────────────────────────────────────
+.declarations-search {
+  background: var(--decl-bg);
+  border: 1px solid var(--decl-border);
+  border-radius: var(--decl-radius);
+  padding: 1rem 1.25rem;
+
+  &__title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--decl-text-muted);
+    margin-bottom: 1rem;
+  }
+
+  &__active {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--decl-text);
+    background: var(--decl-white);
+    border: 1px solid var(--decl-border);
+    border-left: 3px solid var(--decl-primary);
+    border-radius: 0.375rem;
+  }
+
+  .form-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--decl-text);
+    margin-bottom: 0.375rem;
+  }
+
+  .form-control,
+  .form-select {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.8125rem;
+    border-color: var(--decl-border);
+
+    &:focus {
+      border-color: var(--decl-primary);
+      box-shadow: 0 0 0 3px rgba(var(--douane-primary-rgb), 0.1);
+    }
+  }
+
+  .btn-primary {
+    background: var(--decl-primary);
+    border-color: var(--decl-primary);
+    color: var(--decl-white);
+
+    &:hover {
+      background: var(--decl-primary-dark);
+      border-color: var(--decl-primary-dark);
+      color: var(--decl-white);
+    }
+  }
+}
+
+// ── Chargement ────────────────────────────────────────────────
+.declarations-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3rem 1rem;
+
+  p {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    color: var(--decl-text-muted);
+  }
+}
+
+// ── Tableau élargi ────────────────────────────────────────────
+.declarations-table-wrapper {
+  width: 100%;
+  border: 1px solid var(--decl-border);
+  border-radius: var(--decl-radius);
+  overflow: hidden;
+}
+
+.declarations-table-wrapper .table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.declarations-table {
+  width: 100%;
+  min-width: 1100px;
+  font-size: 0.8125rem;
+  table-layout: auto;
+
+  thead th {
+    background: var(--decl-primary);
+    color: var(--decl-white);
+    font-weight: 600;
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.875rem 0.625rem;
+    border: none;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  tbody td {
+    padding: 0.75rem 0.625rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--decl-border);
+    color: var(--decl-text);
+  }
+
+  tbody tr {
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: rgba(var(--douane-primary-rgb), 0.04);
+    }
+
+    &:nth-child(even) {
+      background: rgba(243, 246, 249, 0.6);
+    }
+
+    &:nth-child(even):hover {
+      background: rgba(var(--douane-primary-rgb), 0.04);
+    }
+  }
+}
+
+.declarations-ref {
+  font-weight: 600;
+  color: var(--decl-primary);
+  white-space: nowrap;
+}
+
+.declarations-bureau-badge {
+  display: inline-block;
+  padding: 0.3rem 0.625rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--decl-primary);
+  background: rgba(var(--douane-primary-rgb), 0.1);
+  border-radius: 0.25rem;
+  white-space: nowrap;
+}
+
+.declarations-code {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.45rem;
+  background: var(--decl-bg);
+  color: var(--decl-text);
+  border-radius: 0.25rem;
+}
+
+.declarations-montant {
+  font-weight: 600;
+  color: var(--decl-accent);
+  white-space: nowrap;
+  text-align: right;
+}
+
+// ── Boutons d'action ──────────────────────────────────────────
+.declarations-action-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  transition: all 0.15s ease;
+
+  i {
+    font-size: 1rem;
+  }
+
+  &--primary {
+    color: var(--decl-primary);
+    border: 1px solid rgba(var(--douane-primary-rgb), 0.3);
+    background: rgba(var(--douane-primary-rgb), 0.06);
+
+    &:hover {
+      background: var(--decl-primary);
+      border-color: var(--decl-primary);
+      color: var(--decl-white);
+    }
+  }
+
+  &--info {
+    color: var(--douane-info);
+    border: 1px solid rgba(41, 156, 219, 0.3);
+    background: rgba(41, 156, 219, 0.06);
+
+    &:hover {
+      background: var(--douane-info);
+      border-color: var(--douane-info);
+      color: var(--decl-white);
+    }
+  }
+
+  &--dark {
+    color: var(--decl-text-muted);
+    border: 1px solid var(--decl-border);
+    background: var(--decl-white);
+
+    &:hover {
+      background: var(--decl-text-muted);
+      border-color: var(--decl-text-muted);
+      color: var(--decl-white);
+    }
+  }
+
+  &--danger {
+    color: var(--douane-danger);
+    border: 1px solid rgba(240, 101, 72, 0.3);
+    background: rgba(240, 101, 72, 0.06);
+
+    &:hover {
+      background: var(--douane-danger);
+      border-color: var(--douane-danger);
+      color: var(--decl-white);
+    }
+  }
+}
+
+// ── Cartes mobile ─────────────────────────────────────────────
+.declaration-card {
+  border: 1px solid var(--decl-border);
+  border-radius: var(--decl-radius);
+  box-shadow: 0 2px 8px rgba(var(--douane-primary-rgb), 0.06);
+
+  .card-body {
+    padding: 1rem;
+  }
+
+  .declarations-action-btn {
+    width: auto;
+    height: auto;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+}
+
+// ── État vide ─────────────────────────────────────────────────
+.declarations-empty {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background: var(--decl-bg);
+  border: 1px dashed var(--decl-border);
+  border-radius: var(--decl-radius);
+
+  i {
+    font-size: 3rem;
+    color: var(--decl-text-muted);
+    opacity: 0.4;
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  h5 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--decl-text);
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    font-size: 0.875rem;
+    color: var(--decl-text-muted);
+    margin-bottom: 1rem;
+  }
+}
+
+// ── Pagination ────────────────────────────────────────────────
+.declarations-footer {
+  padding-top: 1rem;
+  border-top: 1px solid var(--decl-border);
+
+  &__info {
+    font-size: 0.8125rem;
+    color: var(--decl-text-muted);
+
+    strong {
+      color: var(--decl-text);
+      font-weight: 600;
+    }
+  }
+
+  &__label {
+    font-size: 0.8125rem;
+    color: var(--decl-text-muted);
+    white-space: nowrap;
+  }
+}
+
+.declarations-page-size {
+  width: auto;
+  min-width: 72px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.8125rem;
+  border-color: var(--decl-border);
+}
+
+.declarations-search-tag {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--decl-primary);
+  background: rgba(var(--douane-primary-rgb), 0.1);
+  border-radius: 50rem;
+}
+
+::ng-deep .declarations-footer {
+  .pagination {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  .page-link {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--decl-primary);
+    border-color: var(--decl-border);
+
+    &:hover {
+      background: rgba(var(--douane-primary-rgb), 0.08);
+      color: var(--decl-primary-dark);
+    }
+  }
+
+  .page-item.active .page-link {
+    background: var(--decl-primary);
+    border-color: var(--decl-primary);
+  }
+}
+
+// ── Desktop large ─────────────────────────────────────────────
+@media (min-width: 1200px) {
+  :host {
+    margin-left: calc(var(--bs-gutter-x, 1.5rem) * -0.75);
+    margin-right: calc(var(--bs-gutter-x, 1.5rem) * -0.75);
+    width: calc(100% + var(--bs-gutter-x, 1.5rem) * 1.5);
+  }
+
+  .declarations-page {
+    padding: 0 0.5rem 1.5rem;
+  }
+
+  .declarations-card__body {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .declarations-table {
+    min-width: 100%;
+    font-size: 0.8125rem;
+
+    thead th,
+    tbody td {
+      padding: 0.875rem 0.75rem;
+    }
+  }
+}
+
+@media (min-width: 1400px) {
+  .declarations-card__body {
+    padding: 1.5rem 1.5rem;
+  }
+}
+
+// ── Mobile ────────────────────────────────────────────────────
+@media (max-width: 991.98px) {
+  :host {
+    margin-left: calc(var(--bs-gutter-x, 1.5rem) * -0.25);
+    margin-right: calc(var(--bs-gutter-x, 1.5rem) * -0.25);
+    width: calc(100% + var(--bs-gutter-x, 1.5rem) * 0.5);
+  }
+
+  .declarations-card__header {
+    padding: 1rem;
+  }
+
+  .declarations-card__title {
+    font-size: 1.125rem;
+  }
+
+  .declarations-btn-add {
+    width: 100%;
+  }
+
+  .declarations-search {
+    padding: 0.875rem 1rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  :host {
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+  }
+
+  .declarations-page {
+    padding: 0 0 1rem;
+  }
+}

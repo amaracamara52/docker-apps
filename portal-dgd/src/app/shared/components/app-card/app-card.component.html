@@ -1,0 +1,29 @@
+<article
+  class="app-card"
+  [class.app-card--locked]="!accessible"
+  [style.--accent]="app.accent"
+  (click)="openApp()"
+  (keydown.enter)="openApp()"
+  [attr.tabindex]="accessible ? 0 : -1"
+  [attr.role]="accessible ? 'link' : 'presentation'"
+>
+  <div class="app-card__icon" [attr.data-icon]="app.icon"></div>
+  <div class="app-card__body">
+    <div class="app-card__head">
+      <h3 class="app-card__name">{{ app.name }}</h3>
+      @if (accessible) {
+        <span class="app-card__badge app-card__badge--open">Accès autorisé</span>
+      } @else {
+        <span class="app-card__badge app-card__badge--locked">Accès restreint</span>
+      }
+    </div>
+    <p class="app-card__desc">{{ app.description }}</p>
+    @if (accessible) {
+      <span class="app-card__action">Ouvrir l'application →</span>
+    } @else {
+      <span class="app-card__action app-card__action--muted">
+        Rôle requis non assigné
+      </span>
+    }
+  </div>
+</article>

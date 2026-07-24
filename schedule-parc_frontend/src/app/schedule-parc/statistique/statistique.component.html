@@ -1,0 +1,357 @@
+<div class="statistique-page">
+  <!-- En-tête -->
+  <div class="statistique-card statistique-card--header">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+      <div>
+        <h1 class="statistique-page__title">{{ interface.contextTitle }}</h1>
+        <p class="statistique-page__subtitle" *ngIf="interface.contextMessage">{{ interface.contextMessage }}</p>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <span class="statistique-role-badge"
+                [class.statistique-role-badge--dg]="userRole === 'DG'"
+                [class.statistique-role-badge--livreur]="userRole === 'LIVREUR'"
+                [class.statistique-role-badge--douane]="userRole === 'DOUANE' || userRole === 'CHEF_LIVREUR'"
+                [class.statistique-role-badge--admin]="userRole === 'ADMIN'">
+            {{ getRoleDisplayName() }}
+          </span>
+          <span *ngIf="isFilteredAccess" class="statistique-access-badge">Accès restreint</span>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-outline-primary btn-sm" (click)="refreshData()" [disabled]="loading">
+          <i class="ri-refresh-line me-1" [class.spin]="loading"></i>Actualiser
+        </button>
+        <button class="btn btn-primary btn-sm" (click)="exportToExcel()" [disabled]="loading || declarations.length === 0">
+          <i class="ri-download-line me-1"></i>Exporter
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cartes statistiques -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-card__icon stat-card__icon--primary">
+        <i class="ri-truck-line"></i>
+      </div>
+      <div class="stat-card__content">
+        <div class="stat-card__value">{{ statistics.totalConteneurs }}</div>
+        <div class="stat-card__label">
+          <span *ngIf="!isFilteredAccess">Total Conteneurs</span>
+          <span *ngIf="isFilteredAccess">Vos Conteneurs</span>
+        </div>
+        <div class="stat-card__meta">Statistiques générales</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card__icon stat-card__icon--warning">
+        <i class="ri-time-line"></i>
+      </div>
+      <div class="stat-card__content">
+        <div class="stat-card__value">{{ statistics.conteneursEnAttente }}</div>
+        <div class="stat-card__label">Conteneurs En Attente</div>
+        <div class="stat-card__meta">En cours de traitement</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card__icon stat-card__icon--success">
+        <i class="ri-checkbox-circle-line"></i>
+      </div>
+      <div class="stat-card__content">
+        <div class="stat-card__value">{{ statistics.conteneursSortis }}</div>
+        <div class="stat-card__label">
+          <span *ngIf="userRole === 'DOUANE'">Validés</span>
+          <span *ngIf="userRole !== 'DOUANE'">Conteneurs Sortis</span>
+        </div>
+        <div class="stat-card__meta">Traitement terminé</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card__icon stat-card__icon--accent">
+        <i class="ri-percent-line"></i>
+      </div>
+      <div class="stat-card__content">
+        <div class="stat-card__value">{{ statistics.pourcentageSortie }}%</div>
+        <div class="stat-card__label">
+          <span *ngIf="userRole === 'DOUANE'">Taux Validation</span>
+          <span *ngIf="userRole !== 'DOUANE'">Taux de Sortie</span>
+        </div>
+        <div class="stat-card__meta">Performance</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graphique par type -->
+  <div class="statistique-card">
+    <div class="statistique-card__header">
+      <h5 class="statistique-card__title">
+        <i class="ri-bar-chart-line me-2"></i>Conteneurs Sorties par Type
+      </h5>
+    </div>
+    <div class="statistique-card__body">
+      <div *ngIf="chartData.conteneursByType && chartData.conteneursByType.length > 0 && !loading; else noDataType">
+        <div *ngFor="let item of chartData.conteneursByType; trackBy: trackByName" class="chart-row mb-3">
+          <div *ngIf="item.value > 0 || item.name !== 'Autres types'">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="chart-row__label">{{ item.name }}</span>
+              <span class="chart-row__badge" [style.background-color]="item.color">
+                {{ item.value }}
+              </span>
+            </div>
+            <div class="progress chart-progress">
+              <div class="progress-bar"
+                   [style.background-color]="item.color"
+                   [style.width.%]="getTotalContainerTypes() > 0 ? (item.value / getTotalContainerTypes()) * 100 : 0"
+                   role="progressbar">
+                <span *ngIf="item.value > 0">{{ item.value }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-total">
+          <strong>Total :</strong>
+          <strong>{{ getTotalContainerTypes() }} conteneurs</strong>
+        </div>
+      </div>
+      <ng-template #noDataType>
+        <div class="statistique-empty">
+          <i class="ri-inbox-line"></i>
+          <h5>Aucun conteneur par type</h5>
+          <p>Les données de types de conteneurs ne sont pas disponibles</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="statistique-search">
+    <h6 class="statistique-search__title">
+      <i class="ri-filter-line me-2"></i>Recherche et Filtres
+    </h6>
+    <form [formGroup]="searchForm">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label for="keyword" class="form-label">Recherche globale</label>
+          <div class="input-group input-group-sm">
+            <span class="input-group-text"><i class="ri-search-line"></i></span>
+            <input type="text" id="keyword" formControlName="keyword" class="form-control" placeholder="Numéro, référence, chauffeur...">
+          </div>
+          <small class="text-muted">Recherche dans tous les champs</small>
+        </div>
+
+        <div class="col-md-2" *ngIf="interface.showCodeDeclarantFilter">
+          <label for="codeDeclarant" class="form-label">
+            Code déclarant
+            <span class="text-muted" *ngIf="userRole === 'DG' || userRole === 'ADMIN' || userRole === 'DOUANE' || userRole === 'CHEF_LIVREUR'">(optionnel)</span>
+          </label>
+          <div class="input-group input-group-sm">
+            <span class="input-group-text"><i class="ri-user-line"></i></span>
+            <input type="text" id="codeDeclarant" formControlName="codeDeclarant" class="form-control" placeholder="Code déclarant" maxlength="50">
+          </div>
+        </div>
+
+        <div class="col-md-2" *ngIf="!interface.showCodeDeclarantFilter && isFilteredAccess">
+          <label class="form-label">Votre accès</label>
+          <div class="input-group input-group-sm">
+            <span class="input-group-text"><i class="ri-lock-line"></i></span>
+            <input type="text" class="form-control" value="Accès restreint" readonly disabled>
+          </div>
+        </div>
+
+        <div class="col-md-2">
+          <label for="startDate" class="form-label">Date début</label>
+          <input type="date" id="startDate" class="form-control form-control-sm" formControlName="startDate">
+        </div>
+
+        <div class="col-md-2">
+          <label for="endDate" class="form-label">Date fin</label>
+          <input type="date" id="endDate" class="form-control form-control-sm" formControlName="endDate">
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">&nbsp;</label>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="resetFilters()">
+              <i class="ri-refresh-line me-1"></i>Réinitialiser
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" (click)="onSearch()">
+              <i class="ri-search-line me-1"></i>Rechercher
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div *ngIf="loading" class="statistique-loading-inline mt-3">
+      <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+      <span>Chargement...</span>
+    </div>
+  </div>
+
+  <!-- Tableau -->
+  <div class="statistique-card statistique-table-card">
+    <div class="statistique-card__header d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <h5 class="statistique-card__title mb-0">
+        <i class="ri-list-check me-2"></i>Liste des Conteneurs Sortis
+      </h5>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="statistique-count-badge">Total RDV : {{ declarations.length }}</span>
+        <span class="statistique-count-badge statistique-count-badge--primary">
+          {{ getTotalPhysicalContainers() }} conteneur(s) physiques
+        </span>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="statistique-table mb-0">
+        <thead>
+          <tr>
+            <th>Référence DEC</th>
+            <th>N° Rendez-vous</th>
+            <th>Nb conteneurs</th>
+            <th>Chauffeur</th>
+            <th>Destination</th>
+            <th>Quittance</th>
+            <th>Commune</th>
+            <th>Immatriculation</th>
+            <th>Compagnie</th>
+            <th>Statut</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let container of getUniqueContainers(); trackBy: trackByContainer">
+            <td><small>{{ container.parentData.referenceDeclaration }}</small></td>
+            <td>
+              <span class="statistique-rdv-badge">{{ container.parentData.numero }}</span>
+              <span *ngIf="container.isLoading" class="spinner-border spinner-border-sm ms-2"></span>
+            </td>
+            <td>
+              <span *ngIf="detailsCache[container.parentData.uuid] && detailsCache[container.parentData.uuid].length >= 1"
+                    class="statistique-container-badge">
+                {{ detailsCache[container.parentData.uuid].length }} conteneur{{ detailsCache[container.parentData.uuid].length > 1 ? 's' : '' }}
+              </span>
+              <span *ngIf="!detailsCache[container.parentData.uuid]" class="spinner-border spinner-border-sm"></span>
+            </td>
+            <td>
+              <div class="fw-medium">{{ container.parentData.nomcompletDriver }}</div>
+              <small class="text-muted">{{ container.parentData.phoneDriver }}</small>
+            </td>
+            <td><span class="statistique-dest-badge">{{ container.parentData.destination }}</span></td>
+            <td>{{ container.parentData.quittance }}</td>
+            <td>{{ container.parentData.commune }}</td>
+            <td>{{ container.parentData.immarticulation }}</td>
+            <td>{{ container.parentData.compagnie }}</td>
+            <td><span class="statistique-status-badge">Sorti</span></td>
+            <td class="text-center">
+              <button class="btn btn-sm statistique-action-btn"
+                      (click)="openModal(modal, container.parentData)"
+                      ngbTooltip="Voir les détails">
+                <i class="ri-eye-line"></i>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="getUniqueContainers().length === 0 && !loading">
+            <td colspan="11">
+              <div class="statistique-empty">
+                <i class="ri-search-line"></i>
+                <h5>Aucun rendez-vous trouvé</h5>
+                <p>Essayez de modifier vos critères de recherche</p>
+                <button class="btn btn-outline-primary btn-sm" (click)="resetFilters()">
+                  <i class="ri-refresh-line me-1"></i>Réinitialiser les filtres
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="statistique-footer">
+      <span class="statistique-footer__info">
+        Affichage de {{ (currentPage * pageSize) + 1 }} à {{ Math.min((currentPage + 1) * pageSize, totalElements) }} sur {{ totalElements }} résultats
+      </span>
+      <nav>
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" [class.disabled]="currentPage === 0">
+            <a class="page-link" (click)="goToPage(currentPage - 1)" href="javascript:void(0)">
+              <i class="ri-arrow-left-s-line"></i>
+            </a>
+          </li>
+          <li class="page-item" *ngFor="let page of getPageNumbers()" [class.active]="page === currentPage">
+            <a class="page-link" (click)="goToPage(page)" href="javascript:void(0)">{{ page + 1 }}</a>
+          </li>
+          <li class="page-item" [class.disabled]="currentPage === totalPages - 1">
+            <a class="page-link" (click)="goToPage(currentPage + 1)" href="javascript:void(0)">
+              <i class="ri-arrow-right-s-line"></i>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<ng-template #modal let-modal>
+  <div class="modal-header douane-modal-header">
+    <h5 class="modal-title">
+      <i class="ri-bar-chart-line me-2"></i>{{ title }}
+    </h5>
+    <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body douane-modal-body">
+    <div *ngIf="parentProperty" class="row">
+      <div class="col-md-6">
+        <div class="mb-3"><label class="fw-bold">Numéro RDV:</label><p class="mb-0">{{ parentProperty.numero || 'N/A' }}</p></div>
+        <div class="mb-3"><label class="fw-bold">Référence:</label><p class="mb-0">{{ parentProperty.referenceDeclaration || 'N/A' }}</p></div>
+        <div class="mb-3"><label class="fw-bold">Chauffeur:</label><p class="mb-0">{{ parentProperty.nomcompletDriver || 'N/A' }}</p></div>
+        <div class="mb-3"><label class="fw-bold">Téléphone:</label><p class="mb-0">{{ parentProperty.phoneDriver || 'N/A' }}</p></div>
+      </div>
+      <div class="col-md-6">
+        <div class="mb-3"><label class="fw-bold">Permis:</label><p class="mb-0">{{ parentProperty.permitDriver || 'N/A' }}</p></div>
+        <div class="mb-3"><label class="fw-bold">Destination:</label><p class="mb-0">{{ parentProperty.destination || 'N/A' }}</p></div>
+        <div class="mb-3"><label class="fw-bold">Immatriculation:</label><p class="mb-0">{{ parentProperty.immarticulation || 'N/A' }}</p></div>
+        <div class="mb-3"><label class="fw-bold">Commune:</label><p class="mb-0">{{ parentProperty.commune || 'N/A' }}</p></div>
+      </div>
+    </div>
+
+    <div class="mt-4" *ngIf="parentProperty">
+      <h6 class="fw-bold mb-3"><i class="ri-truck-line me-2"></i>Conteneurs associés</h6>
+      <div *ngIf="parentProperty?.uuid && !detailsCache[parentProperty.uuid]" class="text-center py-3">
+        <div class="spinner-border spinner-border-sm me-2"></div>
+        <span class="text-muted">Chargement des détails...</span>
+      </div>
+      <div *ngIf="parentProperty?.uuid && getContainersForRDV(parentProperty.uuid).length > 0" class="table-responsive">
+        <table class="table table-sm table-bordered mb-0">
+          <thead>
+            <tr>
+              <th>Numéro Conteneur</th>
+              <th>Référence Manifeste</th>
+              <th>Titre Transport</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let detail of getContainersForRDV(parentProperty.uuid); trackBy: trackByContainer">
+              <td><span class="statistique-rdv-badge">{{ detail.numeroConteneur }}</span></td>
+              <td>{{ detail.refmanifeste || 'N/A' }}</td>
+              <td>{{ detail.titreTransport || 'N/A' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div *ngIf="parentProperty?.uuid && detailsCache[parentProperty.uuid] && detailsCache[parentProperty.uuid].length === 0"
+           class="alert alert-info mb-0">
+        <i class="ri-information-line me-2"></i>Aucun conteneur associé trouvé
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer douane-modal-footer">
+    <button type="button" class="btn btn-secondary btn-sm" (click)="modal.dismiss()">Fermer</button>
+    <button type="button" class="btn btn-primary btn-sm" (click)="exportToExcel()">
+      <i class="ri-download-line me-1"></i>Exporter
+    </button>
+  </div>
+</ng-template>

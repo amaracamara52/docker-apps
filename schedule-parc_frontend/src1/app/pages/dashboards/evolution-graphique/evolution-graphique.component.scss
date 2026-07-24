@@ -1,0 +1,159 @@
+// evolution-graphique.component.scss
+.simple-chart {
+  .chart-wrapper {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    
+    &:hover {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+  }
+
+  .day-column {
+    position: relative;
+    
+    &:hover {
+      .day-label {
+        font-weight: bold;
+        color: #495057 !important;
+        transform: scale(1.05);
+      }
+    }
+  }
+
+  .bar {
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border-radius: 4px;
+    
+    &:hover {
+      transform: scaleY(1.1);
+      filter: brightness(1.1);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    &.conteneurs {
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      
+      &:hover {
+        background: linear-gradient(135deg, #0056b3, #004085);
+      }
+    }
+    
+    // Style pour les barres avec valeur zéro
+    &.zero-value {
+      background: linear-gradient(135deg, #e9ecef, #ced4da);
+      opacity: 0.5;
+      
+      &:hover {
+        opacity: 0.7;
+        background: linear-gradient(135deg, #ced4da, #adb5bd);
+      }
+    }
+  }
+
+  .chart-summary {
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    
+    .stat-item {
+      padding: 10px;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+      
+      &:hover {
+        background-color: rgba(0,123,255,0.05);
+        transform: translateY(-2px);
+      }
+    }
+  }
+}
+
+.card {
+  border: none;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  transition: box-shadow 0.15s ease-in-out;
+  
+  &:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+  }
+}
+
+.spinner-border {
+  width: 3rem;
+  height: 3rem;
+  color: #007bff;
+}
+
+// Animations
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes barGrow {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--target-height);
+    opacity: 1;
+  }
+}
+
+// Animation d'entrée pour le composant
+:host {
+  display: block;
+  animation: fadeInUp 0.6s ease-out;
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .simple-chart {
+    .chart-wrapper {
+      height: 250px !important;
+      padding: 15px;
+    }
+    
+    .day-label small {
+      font-size: 9px !important;
+    }
+    
+    .bar span {
+      font-size: 9px !important;
+    }
+  }
+}
+
+@media (max-width: 576px) {
+  .simple-chart {
+    .chart-wrapper {
+      height: 200px !important;
+      padding: 10px;
+    }
+    
+    .chart-summary {
+      padding: 10px !important;
+      
+      .stat-item {
+        text-align: center;
+        
+        div {
+          font-size: 16px !important;
+        }
+        
+        small {
+          font-size: 10px;
+        }
+      }
+    }
+  }
+}

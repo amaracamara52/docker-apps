@@ -1,0 +1,37 @@
+.unauthorized-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: var(--douane-bg, #f3f6f9);
+  font-family: var(--douane-font, 'Montserrat', sans-serif);
+}
+
+.unauthorized-card {
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  padding: 2.5rem 2rem;
+  background: #fff;
+  border: 1px solid var(--douane-border, #e9ebec);
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 32px rgba(6, 107, 94, 0.08);
+
+  h1 {
+    font-size: 1.375rem;
+    font-weight: 600;
+    color: var(--douane-primary, #066b5e);
+    margin: 1rem 0 0.75rem;
+  }
+
+  p {
+    color: var(--douane-text-muted, #878a99);
+    margin-bottom: 1.5rem;
+  }
+}
+
+.unauthorized-icon {
+  font-size: 3rem;
+  color: var(--douane-warning, #f7b84b);
+}

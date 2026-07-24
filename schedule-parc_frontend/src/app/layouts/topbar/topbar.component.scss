@@ -1,0 +1,154 @@
+.logo-lg h2 {
+    font-family: var(--douane-font);
+    font-weight: 300;
+    font-size: 2rem;
+    color: var(--douane-white);
+}
+
+.username {
+    font-family: var(--douane-font);
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--douane-white);
+}
+
+// Champs de mot de passe (modal changement mot de passe)
+.auth-pass-inputgroup {
+  position: relative;
+  
+  .form-control {
+    padding-right: 3rem;
+    border-radius: 0.5rem;
+    border: 1px solid #ced4da;
+    transition: all 0.3s ease;
+    
+    &:focus {
+      border-color: var(--douane-primary-light);
+      box-shadow: 0 0 0 0.2rem rgba(var(--douane-primary-rgb), 0.25);
+    }
+    
+    &.is-invalid {
+      border-color: #dc3545;
+      
+      &:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+      }
+    }
+  }
+  
+  .btn-link {
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    text-decoration: none;
+    border: none;
+    background: none;
+    padding: 0;
+    
+    &:hover {
+      color: var(--douane-primary-light);
+    }
+    
+    &:focus {
+      box-shadow: none;
+    }
+  }
+}
+
+// Labels des formulaires
+.form-label {
+  font-weight: 500;
+  color: #495057;
+  margin-bottom: 0.5rem;
+  
+  .text-danger {
+    color: #dc3545 !important;
+  }
+}
+
+// Messages d'erreur
+.invalid-feedback {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: #dc3545;
+}
+
+// Alertes
+.alert {
+  border-radius: 0.5rem;
+  border: none;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  
+  &.alert-success {
+    background-color: rgba(25, 135, 84, 0.1);
+    color: #0f5132;
+    border-left: 4px solid #198754;
+  }
+  
+  &.alert-danger {
+    background-color: rgba(220, 53, 69, 0.1);
+    color: #842029;
+    border-left: 4px solid #dc3545;
+  }
+}
+
+// Spinners
+.spinner-border-sm {
+  width: 1rem;
+  height: 1rem;
+}
+
+// Dropdown menu
+.dropdown-menu {
+  border-radius: 0.5rem;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.175);
+  
+  .dropdown-item {
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+    
+    &:hover {
+      background-color: #f8f9fa;
+      color: #0d6efd;
+    }
+    
+    i {
+      width: 1.25rem;
+      text-align: center;
+    }
+  }
+  
+  .dropdown-divider {
+    margin: 0.5rem 0;
+    border-top: 1px solid #e9ecef;
+  }
+}
+
+// Responsive design
+@media (max-width: 576px) {
+  .modal-dialog {
+    margin: 0.5rem;
+  }
+  
+  .modal-content {
+    border-radius: 0.5rem;
+  }
+  
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding: 1rem;
+  }
+  
+  .btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+}

@@ -1,0 +1,291 @@
+<div class="appurements-page">
+  <div class="card appurements-card shadow-sm">
+    <div class="card-header appurements-card__header">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+          <h4 class="appurements-card__title mb-1">
+            <i class="ri-truck-line me-2"></i>Liste des Appurements
+          </h4>
+          <p class="appurements-card__subtitle mb-0">Suivi des sorties et appurements BL/BS</p>
+        </div>
+        <span class="appurements-count-badge" *ngIf="collectionSize > 0">
+          {{ collectionSize }} résultat(s)
+        </span>
+      </div>
+    </div>
+
+    <div class="card-body appurements-card__body">
+      <!-- Recherche -->
+      <div class="appurements-search mb-4">
+        <h6 class="appurements-search__title">
+          <i class="ri-search-line me-2"></i>Recherche et Filtres
+        </h6>
+        <form [formGroup]="searchForm" (ngSubmit)="onSearch()">
+          <div class="row g-3">
+            <div class="col-12 col-md-6 col-lg-3">
+              <label for="searchKey" class="form-label">Recherche Générale</label>
+              <input type="text"
+                     class="form-control form-control-sm"
+                     id="searchKey"
+                     formControlName="searchKey"
+                     placeholder="Numéro, chauffeur, immatriculation...">
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+              <label for="codeDeclarant" class="form-label">Code Déclarant</label>
+              <input type="text"
+                     class="form-control form-control-sm"
+                     id="codeDeclarant"
+                     formControlName="codeDeclarant"
+                     [placeholder]="isLivreur ? 'Code déclarant (lecture seule)' : 'Saisir le code déclarant'">
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+              <label for="dateDebut" class="form-label">Date Début Sortie</label>
+              <div class="input-group input-group-sm">
+                <input class="form-control"
+                       placeholder="Sélectionner la date"
+                       formControlName="dateDebut"
+                       ngbDatepicker
+                       #dateDebutPicker="ngbDatepicker"
+                       id="dateDebut"
+                       readonly>
+                <button class="btn btn-outline-secondary" (click)="dateDebutPicker.toggle()" type="button">
+                  <i class="ri-calendar-line"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+              <label for="dateFin" class="form-label">Date Fin Sortie</label>
+              <div class="input-group input-group-sm">
+                <input class="form-control"
+                       placeholder="Sélectionner la date"
+                       formControlName="dateFin"
+                       ngbDatepicker
+                       #dateFinPicker="ngbDatepicker"
+                       id="dateFin"
+                       readonly>
+                <button class="btn btn-outline-secondary" (click)="dateFinPicker.toggle()" type="button">
+                  <i class="ri-calendar-line"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary btn-sm" [disabled]="loading">
+              <span *ngIf="loading" class="spinner-border spinner-border-sm me-1" role="status"></span>
+              <i *ngIf="!loading" class="ri-search-line me-1"></i>
+              {{ loading ? 'Recherche...' : 'Rechercher' }}
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="resetSearch()" [disabled]="loading">
+              <i class="ri-refresh-line me-1"></i>Réinitialiser
+            </button>
+          </div>
+
+          <div *ngIf="!loading && declarations.length > 0 && hasActiveFilters()" class="mt-3">
+            <div class="appurements-search__active">
+              <i class="ri-filter-line me-1"></i>
+              <strong>Recherche active :</strong> {{ getSearchSummary() }}
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Chargement -->
+      <div *ngIf="loading" class="appurements-loading">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
+        <p>Chargement des appurements...</p>
+      </div>
+
+      <!-- Tableau desktop -->
+      <div class="d-none d-lg-block appurements-table-wrapper" *ngIf="!loading">
+        <div class="table-responsive">
+          <table class="table appurements-table mb-0">
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Réf. Déclarant</th>
+                <th>Quittance</th>
+                <th>Chauffeur</th>
+                <th>Téléphone</th>
+                <th>Permis</th>
+                <th>Immatriculation</th>
+                <th>Destination</th>
+                <th class="text-center">Détails</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let declaration of paginatedDeclarations; trackBy: trackByNumero">
+                <td class="appurements-num">{{ declaration.numero }}</td>
+                <td>
+                  <code class="appurements-code">{{ declaration.referenceDeclaration }}</code>
+                </td>
+                <td class="text-center">
+                  <span class="appurements-badge">{{ declaration.quittance }}</span>
+                </td>
+                <td class="fw-medium">{{ declaration.nomcompletDriver }}</td>
+                <td class="text-center">{{ declaration.phoneDriver }}</td>
+                <td class="text-center">
+                  <code class="appurements-code">{{ declaration.permitDriver }}</code>
+                </td>
+                <td class="text-center">
+                  <span class="appurements-plate-badge">{{ declaration.immarticulation }}</span>
+                </td>
+                <td>{{ declaration.destination }}</td>
+                <td class="text-center">
+                  <button class="btn btn-sm appurements-action-btn appurements-action-btn--primary"
+                          (click)="openConteneurModal(detailConteneur, declaration)"
+                          [ngbTooltip]="declaration.status ? 'Voir les détails du véhicule' : 'Voir les détails du conteneur'">
+                    <i [class]="declaration.status ? 'ri-car-line' : 'ri-container-line'"></i>
+                  </button>
+                </td>
+                <td class="text-center">
+                  <button class="btn btn-sm appurements-action-btn appurements-action-btn--warning"
+                          (click)="ouvrirModificationChauffeur(declaration)"
+                          ngbTooltip="Modifier le chauffeur"
+                          [disabled]="declaration.status">
+                    <i class="ri-exchange-2-line"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Cartes mobile -->
+      <div class="d-lg-none" *ngIf="!loading">
+        <div class="row g-3">
+          <div class="col-12" *ngFor="let declaration of paginatedDeclarations; trackBy: trackByNumero">
+            <div class="card appurement-card">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <div>
+                    <h6 class="appurements-num mb-1">N° {{ declaration.numero }}</h6>
+                    <code class="appurements-code">{{ declaration.referenceDeclaration }}</code>
+                  </div>
+                  <span class="appurements-status-badge"
+                        [class.appurements-status-badge--done]="declaration.status"
+                        [class.appurements-status-badge--pending]="!declaration.status">
+                    {{ declaration.status ? 'Sorti' : 'En attente' }}
+                  </span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                  <div class="col-12">
+                    <small class="text-muted d-block">Chauffeur</small>
+                    <span class="fw-medium">{{ declaration.nomcompletDriver }}</span>
+                  </div>
+                  <div class="col-6">
+                    <small class="text-muted d-block">Téléphone</small>
+                    <span>{{ declaration.phoneDriver }}</span>
+                  </div>
+                  <div class="col-6">
+                    <small class="text-muted d-block">Permis</small>
+                    <code class="appurements-code">{{ declaration.permitDriver }}</code>
+                  </div>
+                  <div class="col-6">
+                    <small class="text-muted d-block">Immatriculation</small>
+                    <span class="appurements-plate-badge">{{ declaration.immarticulation }}</span>
+                  </div>
+                  <div class="col-6">
+                    <small class="text-muted d-block">Destination</small>
+                    <span>{{ declaration.destination }}</span>
+                  </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                  <button class="btn btn-sm appurements-action-btn appurements-action-btn--primary"
+                          (click)="openConteneurModal(detailConteneur, declaration)">
+                    <i [class]="declaration.status ? 'ri-car-line me-1' : 'ri-container-line me-1'"></i>Détails
+                  </button>
+                  <button class="btn btn-sm appurements-action-btn appurements-action-btn--warning"
+                          (click)="ouvrirModificationChauffeur(declaration)"
+                          [disabled]="declaration.status">
+                    <i class="ri-exchange-2-line me-1"></i>Modifier
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- État vide -->
+      <div *ngIf="!loading && declarations.length === 0" class="appurements-empty">
+        <i class="ri-truck-line"></i>
+        <h5>Aucun appurement trouvé</h5>
+        <p>
+          <span *ngIf="hasActiveFilters()">Aucun résultat pour votre recherche. Essayez de modifier vos critères.</span>
+          <span *ngIf="!hasActiveFilters()">Aucun appurement disponible pour le moment.</span>
+        </p>
+        <button *ngIf="hasActiveFilters()" class="btn btn-outline-primary btn-sm" (click)="resetSearch()">
+          <i class="ri-refresh-line me-1"></i>Voir tous les appurements
+        </button>
+      </div>
+
+      <!-- Pagination -->
+      <div *ngIf="!loading && declarations.length > 0" class="appurements-footer mt-4">
+        <div class="row align-items-center g-3">
+          <div class="col-12 col-lg-6">
+            <span class="appurements-footer__info">
+              Affichage de <strong>{{ ((page - 1) * pageSize) + 1 }}</strong> à
+              <strong>{{ Math.min(page * pageSize, collectionSize) }}</strong> sur
+              <strong>{{ collectionSize }}</strong> appurement(s)
+              <span *ngIf="hasActiveFilters()" class="appurements-search-tag ms-2">Recherche</span>
+            </span>
+          </div>
+          <div class="col-12 col-lg-6">
+            <div class="d-flex justify-content-lg-end align-items-center gap-2">
+              <label class="form-label mb-0 appurements-footer__label">Éléments par page :</label>
+              <select class="form-select form-select-sm appurements-page-size"
+                      [(ngModel)]="pageSize"
+                      (ngModelChange)="onPageSizeChange()">
+                <option [ngValue]="5">5</option>
+                <option [ngValue]="10">10</option>
+                <option [ngValue]="25">25</option>
+                <option [ngValue]="50">50</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-center mt-3">
+          <ngb-pagination
+            [collectionSize]="collectionSize"
+            [(page)]="page"
+            [pageSize]="pageSize"
+            [maxSize]="5"
+            [rotate]="true"
+            [boundaryLinks]="true"
+            [directionLinks]="true"
+            (pageChange)="onPageChange($event)">
+          </ngb-pagination>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal détails -->
+<ng-template #detailConteneur let-modal>
+  <div class="modal-header douane-modal-header">
+    <h5 class="modal-title">
+      <i class="ri-eye-line me-2"></i>Détails de l'Appurement
+    </h5>
+    <button type="button" class="btn-close btn-close-white" (click)="closeModal()" aria-label="Close"></button>
+  </div>
+  <div class="modal-body p-0">
+    <app-detail-container-appure [childProperty]="uuidConteneurAffectation"></app-detail-container-appure>
+  </div>
+  <div class="modal-footer douane-modal-footer">
+    <button type="button" class="btn btn-secondary btn-sm" (click)="closeModal()">
+      <i class="ri-close-line me-1"></i>Fermer
+    </button>
+  </div>
+</ng-template>
