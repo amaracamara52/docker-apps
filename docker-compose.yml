@@ -1,23 +1,21 @@
 # =============================================================================
 # Plateforme Douanes — Docker Compose
 # =============================================================================
-# Point d'entrée unique : port 8284 (passerelle nginx)
+# Environnements :
+#   DEV  (local)     → .env              + ./scripts/start-dev.sh
+#   TEST (recette)   → .env.test         + ./scripts/start-test.sh
+#   PROD             → .env.production   + ./scripts/start-prod.sh
+#
+# Point d'entrée : GATEWAY_PORT (passerelle nginx)
 #   /           → Portail DGD
 #   /syrev/     → Frontend SYREV
 #   /api/       → Backend SYREV
-#   /realms/…   → Keycloak (auth)
-#   /admin/…    → Keycloak (console)
-#
-# PostgreSQL : base PHYSIQUE port 5432 — modifier DB_HOST dans .env
-#
-# Montée en charge backend :
-#   docker compose up -d --scale syrev-backend=2
+#   /realms/…   → Keycloak
 # =============================================================================
 
 services:
   gateway:
     image: nginx:1.27-alpine
-    container_name: douanes-gateway
     ports:
       - "${GATEWAY_PORT:-8284}:80"
     volumes:
@@ -39,7 +37,6 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: syrev-redis
     command: >
       redis-server
       --maxmemory ${REDIS_MAX_MEMORY:-256mb}
@@ -57,8 +54,9 @@ services:
 
   keycloak:
     image: quay.io/keycloak/keycloak:24.0.5
-    container_name: syrev-keycloak
-    command: start-dev --import-realm
+    command:
+      - start-dev
+      - --import-realm
     environment:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
@@ -67,14 +65,15 @@ services:
       KC_DB_USERNAME: ${KEYCLOAK_DB_USER:-postgres}
       KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-root2468}
       KC_HTTP_PORT: 8080
-      KC_HOSTNAME: localhost
+      KC_HOSTNAME: ${PUBLIC_HOST:-localhost}
       KC_HOSTNAME_PORT: ${GATEWAY_PORT:-8284}
       KC_HOSTNAME_STRICT: "false"
       KC_HOSTNAME_STRICT_HTTPS: "false"
       KC_PROXY: edge
       KC_HEALTH_ENABLED: "true"
       KC_METRICS_ENABLED: "true"
-      KC_LOG_LEVEL: info
+      KC_LOG_LEVEL: ${KEYCLOAK_LOG_LEVEL:-info}
+      KEYCLOAK_EXTRA_ARGS: ${KEYCLOAK_EXTRA_ARGS:---import-realm}
     volumes:
       - ./realm-config/realm-douanes.json:/opt/keycloak/data/import/realm-douanes.json:ro
       - ./keycloak/themes:/opt/keycloak/themes:ro
@@ -105,6 +104,7 @@ services:
       SYREV_DB_NAME: ${SYREV_DB_NAME:-schedule-parc_db}
       SYREV_DB_USER: ${SYREV_DB_USER:-postgres}
       SYREV_DB_PASSWORD: ${SYREV_DB_PASSWORD:-root2468}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-docker}
       SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO:-update}
       KEYCLOAK_INTERNAL_URL: http://keycloak:8080
       KEYCLOAK_PUBLIC_URL: ${KEYCLOAK_PUBLIC_URL:-http://localhost:8284}
@@ -135,7 +135,6 @@ services:
         KEYCLOAK_PUBLIC_URL: ${KEYCLOAK_PUBLIC_URL:-http://localhost:8284}
         PORTAL_PUBLIC_URL: ${PORTAL_PUBLIC_URL:-http://localhost:8284}
         SYREV_FRONTEND_PUBLIC_URL: ${SYREV_FRONTEND_PUBLIC_URL:-http://localhost:8284/syrev/}
-    container_name: portal-dgd
     depends_on:
       keycloak:
         condition: service_healthy
@@ -152,7 +151,6 @@ services:
         PORTAL_PUBLIC_URL: ${PORTAL_PUBLIC_URL:-http://localhost:8284}
         SYREV_FRONTEND_PUBLIC_URL: ${SYREV_FRONTEND_PUBLIC_URL:-http://localhost:8284/syrev/}
         SYREV_BACKEND_PUBLIC_URL: ${SYREV_BACKEND_PUBLIC_URL:-http://localhost:8284}
-    container_name: syrev-frontend
     depends_on:
       - syrev-backend
       - keycloak

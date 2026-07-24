@@ -1,10 +1,12 @@
+/** Build Angular production hors Docker (serveur statique) */
 export const environment = {
   production: true,
-  portalUrl: 'https://portail.votre-domaine.com',
-  apiUrl: 'http://192.168.4.143:8283/schedule-parc-test',
-  defaultauth: 'http://192.168.4.143:8283/schedule-parc-test',
+  portalUrl: 'http://192.168.4.143:8283',
+  syrevUrl: 'http://192.168.4.143:8283/syrev/',
+  apiUrl: 'http://192.168.4.143:8283',
+  defaultauth: 'http://192.168.4.143:8283',
   keycloak: {
-    url: 'https://auth.votre-domaine.com',
+    url: 'http://192.168.4.143:8283',
     realm: 'douanes',
     clientId: 'syrev-app',
   },

@@ -24,6 +24,7 @@ public class TableauDeBordUniverselDto  {
     private Long totalConteneursSortisMois;
     private Long totalConteneursSortisTotal;
     private Long totalConteneursEnAttente;
+    private Long totalDeclarationsActives;
     
     // Détails statistiques
     private List<StatistiquesJournalieresDto> statistiquesJournalieres;
@@ -129,6 +130,15 @@ public class TableauDeBordUniverselDto  {
     public void setTotalConteneursEnAttente(Long totalConteneursEnAttente) {
         this.totalConteneursEnAttente = totalConteneursEnAttente;
     }
+
+    public Long getTotalDeclarationsActives() {
+        return totalDeclarationsActives;
+    }
+
+    public void setTotalDeclarationsActives(Long totalDeclarationsActives) {
+        this.totalDeclarationsActives = totalDeclarationsActives;
+    }
+
     public List<StatistiquesJournalieresDto> getStatistiquesJournalieres() {
         return statistiquesJournalieres;
     }

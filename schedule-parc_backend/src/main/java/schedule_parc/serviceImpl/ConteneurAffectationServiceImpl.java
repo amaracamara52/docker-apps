@@ -627,7 +627,27 @@ public class ConteneurAffectationServiceImpl implements ConteneurAffectationServ
             statistiquesMensuelles.add(new StatistiquesMensuellesDto(annee, mois, count));
         }
         tableauDeBord.setStatistiquesMensuelles(statistiquesMensuelles);
-        Pageable pageable = PageRequest.of(page, size, Sort.by("dateSortie").descending());
+
+        // Liste paginée des conteneurs sortis (activités)
+        PageDataDto<ConteneurAffectationDto> listeSortis = rechercherConteneursSortis(
+                null, codeDeclarantPourRequetes, dateDebut, dateFin, page, size);
+        tableauDeBord.setListeConteneursSortis(listeSortis);
+
+        // Déclarations du déclarant (LIVREUR — visibilité même sans conteneur sorti)
+        if (roleUtilisateur == EnumRole.LIVREUR) {
+            Declarant declarant = utilisateurCourant.getDeclarant();
+            if (declarant != null) {
+                long nbDeclarations = declarationRepository
+                        .findByDeclarant(declarant).size();
+                tableauDeBord.setTotalDeclarationsActives(nbDeclarations);
+                if (nbDeclarations > 0 && (sortiesTotal == null || sortiesTotal == 0)) {
+                    tableauDeBord.setMessageContextuel(
+                            nbDeclarations + " déclaration(s) en cours — conteneurs sortis : "
+                                    + (sortiesTotal != null ? sortiesTotal : 0));
+                }
+            }
+        }
+
         return tableauDeBord;
     }
     /**

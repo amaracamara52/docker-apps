@@ -50,6 +50,8 @@ interface DashboardData {
   totalConteneursSortisMois: number;
   totalConteneursSortisTotal: number;
   totalConteneursEnAttente: number;
+  totalDeclarationsActives?: number;
+  codeDeclarantUtilisateur?: string;
   listeConteneursSortis: {
     page: {
       size: number;

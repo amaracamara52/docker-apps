@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { DashbordService } from 'src/services/dashbord.service';
+import { TokenStorageService } from 'src/app/core/services/token-storage.service';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 
 // Interfaces locales pour le composant
@@ -40,6 +41,7 @@ interface ConteneurSorti {
 interface DashboardData {
   roleUtilisateur: string;
   codeDeclarantFiltre: string;
+  codeDeclarantUtilisateur?: string;
   dateDebut: string;
   dateFin: string;
   totalConteneursSortisAujourdhui: number;
@@ -47,6 +49,7 @@ interface DashboardData {
   totalConteneursSortisMois: number;
   totalConteneursSortisTotal: number;
   totalConteneursEnAttente: number;
+  totalDeclarationsActives?: number;
   listeConteneursSortis: {
     page: {
       size: number;
@@ -143,7 +146,10 @@ showDestinationsSection = false;
   private searchSubject = new Subject<string>();
   private destroy$ = new Subject<void>();
 
-  constructor(private dashboardService: DashbordService) {
+  constructor(
+    private dashboardService: DashbordService,
+    private tokenStorage: TokenStorageService
+  ) {
     this.setDefaultDates();
   }
 
@@ -295,8 +301,10 @@ showDestinationsSection = false;
   loadEvolutionDefaut(): void {
     console.log('📊 Chargement évolution par défaut - 7 derniers jours');
     this.modeAffichage = 'defaut';
-    
-    this.dashboardService.getEvolutionJournaliere(this.codeDeclarantSearch, 7)
+
+    const codeDeclarant = this.isLivreurUser() ? '' : this.codeDeclarantSearch;
+
+    this.dashboardService.getEvolutionJournaliere(codeDeclarant, 7)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data) => {
@@ -322,7 +330,7 @@ showDestinationsSection = false;
   
   const dateDebut = this.dateDebutString;
   const dateFin = this.dateFinString;
-  const codeDeclarant = this.codeDeclarantSearch;
+  const codeDeclarant = this.isLivreurUser() ? '' : this.codeDeclarantSearch;
   
   if (!dateDebut || !dateFin) {
     console.error('❌ Dates invalides:', { dateDebut, dateFin });
@@ -578,8 +586,8 @@ debugDataReception(): void {
    */
   getStatCards() {
     if (!this.dashboardData) return [];
-    
-    return [
+
+    const cards = [
       {
         title: "Aujourd'hui",
         value: this.dashboardData.totalConteneursSortisAujourdhui || 0,
@@ -616,6 +624,44 @@ debugDataReception(): void {
         description: "Conteneurs"
       }
     ];
+
+    if (this.isLivreurUser() && (this.dashboardData.totalDeclarationsActives ?? 0) > 0) {
+      cards.unshift({
+        title: "Déclarations",
+        value: this.dashboardData.totalDeclarationsActives || 0,
+        icon: "ri-file-list-3-line",
+        iconClass: "stat-card__icon--info",
+        description: "En cours"
+      });
+    }
+
+    return cards;
+  }
+
+  isLivreurUser(): boolean {
+    if (this.dashboardData?.roleUtilisateur === 'LIVREUR') {
+      return true;
+    }
+    return this.tokenStorage.getRole() === 'LIVREUR';
+  }
+
+  getDeclarantLabel(): string {
+    if (!this.dashboardData) return '—';
+    if (this.isLivreurUser()) {
+      return this.dashboardData.codeDeclarantUtilisateur || 'Non renseigné';
+    }
+    return this.dashboardData.codeDeclarantFiltre || 'Tous';
+  }
+
+  hasActivities(): boolean {
+    return (this.dashboardData?.listeConteneursSortis?.data?.length ?? 0) > 0;
+  }
+
+  getEmptyActivitiesMessage(): string {
+    if (this.isLivreurUser() && (this.dashboardData?.totalDeclarationsActives ?? 0) > 0) {
+      return 'Vous avez des déclarations en cours, mais aucun conteneur sorti pour le moment.';
+    }
+    return 'Aucun conteneur ne correspond aux critères de recherche sélectionnés.';
   }
 
   /**

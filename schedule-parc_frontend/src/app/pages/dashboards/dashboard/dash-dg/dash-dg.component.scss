@@ -387,3 +387,33 @@
     grid-template-columns: 1fr;
   }
 }
+
+.dashboard-activities-table {
+  font-size: 0.875rem;
+
+  thead th {
+    background: var(--dash-bg);
+    color: var(--dash-primary);
+    font-weight: 600;
+    border-bottom: 2px solid var(--dash-border);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    vertical-align: middle;
+  }
+}
+
+.dashboard-activities-pagination {
+  padding: 0.875rem 1.25rem;
+  border-top: 1px solid var(--dash-border);
+  background: var(--dash-bg);
+}
+
+.dashboard-card--empty {
+  .dashboard-empty-icon {
+    font-size: 3rem;
+    color: var(--dash-text-muted);
+    opacity: 0.6;
+  }
+}
