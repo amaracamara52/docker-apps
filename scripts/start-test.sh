@@ -82,8 +82,12 @@ docker compose --env-file "$ENV_FILE" up "${UP_FLAGS[@]}"
 
 echo
 echo "▶ Keycloak : HTTP recette (PKCE optionnel, SSL désactivé)"
-"$ROOT/scripts/fix-keycloak-pkce.sh" "$ENV_FILE" || {
-  echo "⚠ Correctif Keycloak échoué — relance manuelle : ./scripts/fix-keycloak-pkce.sh $ENV_FILE"
+FIX_KC_ARGS=("$ENV_FILE")
+if [[ "$REPLACE" == true ]]; then
+  FIX_KC_ARGS+=(--reset-realm)
+fi
+"$ROOT/scripts/fix-keycloak-pkce.sh" "${FIX_KC_ARGS[@]}" || {
+  echo "⚠ Correctif Keycloak échoué — relance : sudo ./scripts/fix-keycloak-pkce.sh --reset-realm $ENV_FILE"
 }
 
 echo
