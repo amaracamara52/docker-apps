@@ -73,6 +73,10 @@ fi
 docker compose --env-file "$ENV_FILE" up "${UP_FLAGS[@]}"
 
 echo
+echo "▶ Keycloak : PKCE optionnel pour clients SPA (HTTP recette sans Web Crypto)"
+"$ROOT/scripts/fix-keycloak-pkce.sh" "$ENV_FILE"
+
+echo
 echo "▶ Recréation gateway (résolution DNS upstream à jour — important sur Ubuntu)"
 docker compose --env-file "$ENV_FILE" up -d --force-recreate --no-deps gateway
 

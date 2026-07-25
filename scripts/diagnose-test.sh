@@ -63,9 +63,20 @@ echo "▶ 7. Backend SYREV (si crash → APIs en 502)"
 docker logs "${PROJECT}-syrev-backend-1" 2>&1 | grep -E 'FATAL|ERROR|Started|database' | tail -6 || true
 echo
 
+KC="${PROJECT}-keycloak-1"
+if docker ps --format '{{.Names}}' | grep -q "^${KC}$"; then
+  echo "▶ 8. Keycloak PKCE (dgd-portal)"
+  docker logs "$KC" 2>&1 | grep -E 'PKCE enforced|LOGIN_ERROR.*dgd-portal' | tail -5 || echo "   (aucune erreur PKCE récente)"
+  echo "   Correctif : ./scripts/fix-keycloak-pkce.sh $ENV_FILE"
+else
+  echo "▶ 8. Keycloak ${KC} absent"
+fi
+echo
+
 echo "═══════════════════════════════════════════"
 echo " Correctifs usuels :"
 echo "   ./scripts/init-test.sh"
 echo "   ./scripts/start-test.sh --replace"
+echo "   ./scripts/fix-keycloak-pkce.sh   # LOGIN_ERROR PKCE sur HTTP"
 echo "   Sur Ubuntu : DB_HOST_DOCKER=${DB_HOST:-192.168.4.143} si host.docker.internal échoue"
 echo "═══════════════════════════════════════════"

@@ -72,6 +72,10 @@ fi
 docker compose --env-file "$ENV_FILE" up -d --build
 
 echo
+echo "▶ Keycloak : PKCE optionnel pour clients SPA (HTTP recette sans Web Crypto)"
+"$ROOT/scripts/fix-keycloak-pkce.sh" "$ENV_FILE"
+
+echo
 echo "✅ Stack DEV démarrée ($PROJECT)"
 echo "   Portail  : ${PORTAL_PUBLIC_URL:-http://localhost:$GATEWAY_PORT}"
 echo "   SYREV    : ${SYREV_FRONTEND_PUBLIC_URL:-http://localhost:$GATEWAY_PORT/syrev/}"
