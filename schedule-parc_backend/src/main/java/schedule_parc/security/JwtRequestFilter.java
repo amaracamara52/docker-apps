@@ -39,6 +39,16 @@ public class JwtRequestFilter extends OncePerRequestFilter {
     //Logger logger = LoggerFactory.getLogger(AgentController.class);
 
 	@Override
+	protected boolean shouldNotFilter(HttpServletRequest request) {
+		String path = request.getServletPath();
+		return path.startsWith("/actuator/")
+				|| path.equals("/authenticate")
+				|| path.startsWith("/swagger-ui")
+				|| path.startsWith("/v3/api-docs")
+				|| path.startsWith("/sydonia/");
+	}
+
+	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
 			throws ServletException, IOException {
 
@@ -46,22 +56,18 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 
 		String username = null;
 		String jwtToken = null;
-		// JWT Token is in the form "Bearer token". Remove Bearer word and get
-		// only the Token
-		//logger.info("requestTokenHeader : {}",requestTokenHeader);
 
 		if (requestTokenHeader != null && requestTokenHeader.startsWith("Bearer ")) {
 			jwtToken = requestTokenHeader.substring(7);
 			try {
 				username = jwtTokenUtil.getUsernameFromToken(jwtToken);
 			} catch (IllegalArgumentException e) {
-				System.out.println("Unable to get JWT Token");
+				log.debug("Unable to get JWT Token");
+			} catch (Exception e) {
+				log.debug("JWT Token has expired or is invalid");
 			}
-			catch (Exception e) {
-				System.out.println("JWT Token has expired");
-			}
-		} else {
-			log.warn("JWT Token does not begin with Bearer String");
+		} else if (requestTokenHeader != null) {
+			log.warn("Authorization header present but does not begin with Bearer");
 		}
 
 		// Once we get the token validate it.

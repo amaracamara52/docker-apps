@@ -105,15 +105,19 @@
       "redirectUris": [
         "http://192.168.4.143:8284/*",
         "http://192.168.4.143:8284",
-        "http://192.168.4.143:8284/assets/silent-check-sso.html"
+        "http://192.168.4.143:8284/assets/silent-check-sso.html",
+        "http://localhost:8284/*",
+        "http://localhost:8284",
+        "http://localhost:8284/assets/silent-check-sso.html"
       ],
       "webOrigins": [
         "http://192.168.4.143:8284",
+        "http://localhost:8284",
         "+"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://192.168.4.143:8284/*"
+        "post.logout.redirect.uris": "http://192.168.4.143:8284/*##http://localhost:8284/*"
       },
       "defaultClientScopes": [
         "web-origins",
@@ -150,15 +154,21 @@
         "http://192.168.4.143:8284/syrev/",
         "http://192.168.4.143:8284/syrev/*",
         "http://192.168.4.143:8284/syrev/*/*",
-        "http://192.168.4.143:8284/syrev/assets/silent-check-sso.html"
+        "http://192.168.4.143:8284/syrev/assets/silent-check-sso.html",
+        "http://localhost:8284/syrev",
+        "http://localhost:8284/syrev/",
+        "http://localhost:8284/syrev/*",
+        "http://localhost:8284/syrev/*/*",
+        "http://localhost:8284/syrev/assets/silent-check-sso.html"
       ],
       "webOrigins": [
         "http://192.168.4.143:8284",
+        "http://localhost:8284",
         "+"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://192.168.4.143:8284/*##http://192.168.4.143:8284/syrev/*",
+        "post.logout.redirect.uris": "http://192.168.4.143:8284/*##http://192.168.4.143:8284/syrev/*##http://localhost:8284/*##http://localhost:8284/syrev/*",
         "portal.entry.url": "http://192.168.4.143:8284"
       },
       "defaultClientScopes": [

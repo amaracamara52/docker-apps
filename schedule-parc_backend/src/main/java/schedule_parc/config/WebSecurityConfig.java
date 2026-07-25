@@ -60,6 +60,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter{
 					.authorizeRequests()
 					.antMatchers(
 							"/authenticate",
+							"/actuator/health",
 							"/actuator/health/**",
 							"/v3/api-docs/**",
 							"/swagger-ui/**",
