@@ -17,7 +17,7 @@ export class KeycloakAuthInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     const apiBase = environment.apiUrl || environment.defaultauth;
-    if (!req.url.startsWith(apiBase)) {
+    if (apiBase && !req.url.startsWith(apiBase)) {
       return next.handle(req);
     }
 
