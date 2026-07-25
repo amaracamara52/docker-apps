@@ -8,6 +8,7 @@ import {
 } from 'keycloak-angular';
 import { routes } from './app.routes';
 import { environment } from '../environments/environment';
+import { getPortalKeycloakInitOptions } from './core/config/keycloak-init';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -22,15 +23,7 @@ export const appConfig: ApplicationConfig = {
         realm: environment.keycloak.realm,
         clientId: environment.keycloak.clientId,
       },
-      initOptions: {
-        onLoad: 'login-required',
-        silentCheckSsoRedirectUri:
-          (typeof window !== 'undefined'
-            ? window.location.origin
-            : environment.portalUrl.replace(/\/$/, '')) + '/assets/silent-check-sso.html',
-        pkceMethod: 'S256',
-        checkLoginIframe: false,
-      },
+      initOptions: getPortalKeycloakInitOptions(),
       features: [
         withAutoRefreshToken({
           onInactivityTimeout: 'logout',

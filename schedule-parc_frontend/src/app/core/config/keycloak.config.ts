@@ -9,6 +9,17 @@ export interface KeycloakEnvironmentConfig {
 
 export const PORTAL_ENTRY_SESSION_KEY = 'syrev_from_portal';
 
+/** HTTPS ou localhost — requis pour Web Crypto / PKCE. */
+export function isBrowserSecureContext(): boolean {
+  if (typeof window === 'undefined') {
+    return true;
+  }
+  if (window.isSecureContext) {
+    return true;
+  }
+  return typeof crypto !== 'undefined' && !!crypto.subtle;
+}
+
 /** URL du portail DGD (login utilisateur). */
 export function getPortalUrl(): string {
   if (typeof window !== 'undefined' && window.location?.origin) {
@@ -82,17 +93,29 @@ export function getKeycloakPostLogoutRedirectUri(): string {
 /** Init SSO — session ouverte par le portail DGD (pas de login direct sur SYREV). */
 export function getKeycloakInitOptions(): {
   onLoad: 'check-sso';
-  silentCheckSsoRedirectUri: string;
-  pkceMethod: 'S256';
   checkLoginIframe: boolean;
   redirectUri: string;
   enableLogging: boolean;
+  pkceMethod?: 'S256';
+  silentCheckSsoRedirectUri?: string;
 } {
   const origin = getSyrevOrigin();
+  const secure = isBrowserSecureContext();
+
+  if (secure) {
+    return {
+      onLoad: 'check-sso',
+      silentCheckSsoRedirectUri: `${origin}/assets/silent-check-sso.html`,
+      pkceMethod: 'S256',
+      checkLoginIframe: false,
+      redirectUri: origin,
+      enableLogging: !environment.production,
+    };
+  }
+
+  // http://192.168.x.x — pas de Web Crypto : pas de PKCE ni iframe silent SSO
   return {
     onLoad: 'check-sso',
-    silentCheckSsoRedirectUri: `${origin}/assets/silent-check-sso.html`,
-    pkceMethod: 'S256',
     checkLoginIframe: false,
     redirectUri: origin,
     enableLogging: !environment.production,
