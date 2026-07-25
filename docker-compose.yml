@@ -31,7 +31,7 @@ services:
       syrev-backend:
         condition: service_started
       syrev-frontend:
-        condition: service_started
+        condition: service_healthy
     restart: unless-stopped
     networks:
       - douanes
@@ -168,6 +168,12 @@ services:
     depends_on:
       - syrev-backend
       - keycloak
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
     restart: unless-stopped
     networks:
       - douanes

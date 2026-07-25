@@ -1,8 +1,9 @@
 import { environment } from '../../../environments/environment';
+import { isPkceCryptoAvailable } from './pkce-crypto-polyfill';
 
 type PortalEnvironment = typeof environment & { keycloakUsePkce?: boolean };
 
-/** Web Crypto utilisable (HTTPS, localhost — pas http://IP). */
+/** PKCE S256 utilisable (HTTPS, localhost, ou HTTP+polyfill SHA-256). */
 export function canUsePkce(): boolean {
   const env = environment as PortalEnvironment;
   if (env.keycloakUsePkce === false) {
@@ -11,10 +12,7 @@ export function canUsePkce(): boolean {
   if (typeof window === 'undefined') {
     return false;
   }
-  if (!window.isSecureContext) {
-    return false;
-  }
-  return typeof crypto !== 'undefined' && !!crypto.subtle;
+  return isPkceCryptoAvailable();
 }
 
 export function getPortalOrigin(): string {
@@ -24,7 +22,7 @@ export function getPortalOrigin(): string {
   return environment.portalUrl.replace(/\/$/, '');
 }
 
-/** Options Keycloak — pkceMethod:false obligatoire sur http://IP (keycloak-js 26 default S256). */
+/** Options Keycloak — S256 avec polyfill sur http://IP LAN. */
 export function getPortalKeycloakInitOptions(): {
   onLoad: 'login-required';
   checkLoginIframe: boolean;

@@ -55,9 +55,17 @@ if [[ -n "$BLOCKING" ]]; then
     while IFS= read -r container; do
       [[ -z "$container" ]] && continue
       other_project="${container%-gateway-*}"
+      if [[ "$other_project" == "$container" ]]; then
+        docker stop "$container" 2>/dev/null || true
+        continue
+      fi
       docker compose -p "$other_project" down 2>/dev/null || docker stop "$container" 2>/dev/null || true
     done <<< "$BLOCKING"
-    sleep 2
+    for known in douane-dev douanes-dev douanes-test douanes-prod; do
+      [[ "$known" == "$PROJECT" ]] && continue
+      docker compose -p "$known" down 2>/dev/null || true
+    done
+    sleep 3
   else
     echo
     echo "✗ Port $GATEWAY_PORT occupé. Relancez avec : ./scripts/start-test.sh --replace"
@@ -82,6 +90,15 @@ fi
 echo
 echo "▶ Recréation gateway (résolution DNS upstream à jour — important sur Ubuntu)"
 docker compose --env-file "$ENV_FILE" up -d --force-recreate --no-deps gateway
+
+echo "▶ Attente SYREV frontend..."
+for _ in $(seq 1 30); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 3 "http://127.0.0.1:${GATEWAY_PORT}/syrev/" 2>/dev/null || echo "000")
+  if [[ "$code" == "200" ]]; then
+    break
+  fi
+  sleep 2
+done
 
 echo "▶ Attente disponibilité portail..."
 READY=false

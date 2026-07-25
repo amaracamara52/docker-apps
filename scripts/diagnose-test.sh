@@ -41,7 +41,7 @@ echo
 if docker ps --format '{{.Names}}' | grep -q "^${GW}$"; then
   echo "▶ 4. Upstream depuis le gateway"
   docker exec "$GW" wget -qO- -S --timeout=5 http://portal-dgd/ 2>&1 | head -3 || echo "   ✗ portal-dgd inaccessible depuis gateway"
-  docker exec "$GW" wget -qO- -S --timeout=5 http://syrev-frontend/ 2>&1 | head -3 || echo "   ✗ syrev-frontend inaccessible depuis gateway"
+  docker exec "$GW" wget -qO- -S --timeout=5 http://syrev-frontend/ 2>&1 | head -3 || echo "   ✗ syrev-frontend inaccessible (build en cours ou conteneur arrêté)"
   echo
   echo "▶ 5. Dernières erreurs nginx"
   docker logs "$GW" 2>&1 | grep -E 'error|502|upstream' | tail -8 || echo "   (aucune erreur récente)"
