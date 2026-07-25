@@ -1,7 +1,7 @@
 export const environment = {
   production: true,
-  /** HTTP recette — PKCE plain (compatible http://IP sans Web Crypto) */
-  keycloakPkceMethod: 'plain' as const,
+  /** HTTP recette — PKCE désactivé (keycloak-js 25 : S256 ou false uniquement) */
+  keycloakPkceMethod: false as const,
   portalUrl: 'http://192.168.4.143:8284',
   syrevUrl: 'http://192.168.4.143:8284/syrev',
   apiUrl: '',

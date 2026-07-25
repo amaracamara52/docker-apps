@@ -3,11 +3,11 @@ import { environment } from '../../../environments/environment';
 
 type PortalEnvironment = typeof environment & {
   keycloakUsePkce?: boolean;
-  keycloakPkceMethod?: 'S256' | 'plain' | false;
+  keycloakPkceMethod?: 'S256' | false;
 };
 
-/** plain = HTTP sur IP LAN (sans crypto.subtle) ; S256 = HTTPS / localhost sécurisé. */
-export type PkceMethod = 'S256' | 'plain' | false;
+/** S256 = HTTPS / localhost sécurisé ; false = HTTP recette (keycloak-js 25 n'accepte pas plain). */
+export type PkceMethod = 'S256' | false;
 
 export function getPkceMethod(): PkceMethod {
   const env = environment as PortalEnvironment;
@@ -21,9 +21,9 @@ export function getPkceMethod(): PkceMethod {
     return false;
   }
   if (!window.isSecureContext) {
-    return 'plain';
+    return false;
   }
-  return typeof crypto !== 'undefined' && crypto.subtle ? 'S256' : 'plain';
+  return typeof crypto !== 'undefined' && crypto.subtle ? 'S256' : false;
 }
 
 export function getPortalOrigin(): string {
@@ -33,7 +33,7 @@ export function getPortalOrigin(): string {
   return environment.portalUrl.replace(/\/$/, '');
 }
 
-/** Options Keycloak — plain PKCE sur http://IP, S256 sur HTTPS. */
+/** Options Keycloak — S256 sur HTTPS, PKCE désactivé sur HTTP recette. */
 export function getPortalKeycloakInitOptions(): KeycloakInitOptions {
   const origin = getPortalOrigin();
   const pkceMethod = getPkceMethod();
@@ -45,15 +45,6 @@ export function getPortalKeycloakInitOptions(): KeycloakInitOptions {
       pkceMethod: 'S256',
       checkLoginIframe: false,
     };
-  }
-
-  if (pkceMethod === 'plain') {
-    // keycloak-js supporte plain à l'exécution ; types TS limités à S256 | false
-    return {
-      onLoad: 'login-required',
-      pkceMethod: 'plain',
-      checkLoginIframe: false,
-    } as unknown as KeycloakInitOptions;
   }
 
   return {

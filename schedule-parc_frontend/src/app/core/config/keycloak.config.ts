@@ -10,9 +10,9 @@ export interface KeycloakEnvironmentConfig {
 
 export const PORTAL_ENTRY_SESSION_KEY = 'syrev_from_portal';
 
-export type PkceMethod = 'S256' | 'plain' | false;
+export type PkceMethod = 'S256' | false;
 
-/** plain = HTTP sur IP LAN ; S256 = HTTPS / localhost sécurisé. */
+/** S256 = HTTPS / localhost sécurisé ; false = HTTP recette (keycloak-js 25 n'accepte pas plain). */
 export function getPkceMethod(): PkceMethod {
   const env = environment as typeof environment & {
     keycloakUsePkce?: boolean;
@@ -28,9 +28,9 @@ export function getPkceMethod(): PkceMethod {
     return false;
   }
   if (!window.isSecureContext) {
-    return 'plain';
+    return false;
   }
-  return typeof crypto !== 'undefined' && crypto.subtle ? 'S256' : 'plain';
+  return typeof crypto !== 'undefined' && crypto.subtle ? 'S256' : false;
 }
 
 /** @deprecated Utiliser getPkceMethod() */
@@ -122,16 +122,6 @@ export function getKeycloakInitOptions(): KeycloakInitOptions {
       redirectUri: origin,
       enableLogging: !environment.production,
     };
-  }
-
-  if (pkceMethod === 'plain') {
-    return {
-      onLoad: 'check-sso',
-      pkceMethod: 'plain',
-      checkLoginIframe: false,
-      redirectUri: origin,
-      enableLogging: !environment.production,
-    } as unknown as KeycloakInitOptions;
   }
 
   return {
