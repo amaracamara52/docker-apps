@@ -100,20 +100,20 @@
       "serviceAccountsEnabled": false,
       "frontchannelLogout": true,
       "fullScopeAllowed": true,
-      "rootUrl": "http://localhost:8284",
-      "baseUrl": "http://localhost:8284",
+      "rootUrl": "http://192.168.4.143:8284",
+      "baseUrl": "http://192.168.4.143:8284",
       "redirectUris": [
-        "http://localhost:8284/*",
-        "http://localhost:8284",
-        "http://localhost:8284/assets/silent-check-sso.html"
+        "http://192.168.4.143:8284/*",
+        "http://192.168.4.143:8284",
+        "http://192.168.4.143:8284/assets/silent-check-sso.html"
       ],
       "webOrigins": [
-        "http://localhost:8284",
+        "http://192.168.4.143:8284",
         "+"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:8284/*"
+        "post.logout.redirect.uris": "http://192.168.4.143:8284/*"
       },
       "defaultClientScopes": [
         "web-origins",
@@ -143,23 +143,23 @@
       "serviceAccountsEnabled": false,
       "frontchannelLogout": true,
       "fullScopeAllowed": true,
-      "rootUrl": "http://localhost:8284/syrev",
-      "baseUrl": "http://localhost:8284/syrev",
+      "rootUrl": "http://192.168.4.143:8284/syrev",
+      "baseUrl": "http://192.168.4.143:8284/syrev",
       "redirectUris": [
-        "http://localhost:8284/syrev",
-        "http://localhost:8284/syrev/",
-        "http://localhost:8284/syrev/*",
-        "http://localhost:8284/syrev/*/*",
-        "http://localhost:8284/syrev/assets/silent-check-sso.html"
+        "http://192.168.4.143:8284/syrev",
+        "http://192.168.4.143:8284/syrev/",
+        "http://192.168.4.143:8284/syrev/*",
+        "http://192.168.4.143:8284/syrev/*/*",
+        "http://192.168.4.143:8284/syrev/assets/silent-check-sso.html"
       ],
       "webOrigins": [
-        "http://localhost:8284",
+        "http://192.168.4.143:8284",
         "+"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:8284/*##http://localhost:8284/syrev/*",
-        "portal.entry.url": "http://localhost:8284"
+        "post.logout.redirect.uris": "http://192.168.4.143:8284/*##http://192.168.4.143:8284/syrev/*",
+        "portal.entry.url": "http://192.168.4.143:8284"
       },
       "defaultClientScopes": [
         "web-origins",
@@ -210,13 +210,13 @@
       ],
       "webOrigins": [
         "http://localhost:4201",
-        "http://localhost:8284",
+        "http://192.168.4.143:8284",
         "+"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:8284/*##http://localhost:4201/*",
-        "portal.entry.url": "http://localhost:8284"
+        "post.logout.redirect.uris": "http://192.168.4.143:8284/*##http://localhost:4201/*",
+        "portal.entry.url": "http://192.168.4.143:8284"
       },
       "defaultClientScopes": [
         "web-origins",

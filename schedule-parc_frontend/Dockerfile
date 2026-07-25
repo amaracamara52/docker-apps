@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-
 FROM node:20-alpine AS build
 WORKDIR /app
 
@@ -8,10 +6,10 @@ RUN npm ci
 
 COPY . .
 
-ARG KEYCLOAK_PUBLIC_URL=http://localhost:8284
-ARG PORTAL_PUBLIC_URL=http://localhost:8284
-ARG SYREV_FRONTEND_PUBLIC_URL=http://localhost:8284/syrev
-ARG SYREV_BACKEND_PUBLIC_URL=http://localhost:8284
+ARG KEYCLOAK_PUBLIC_URL=http://192.168.4.143:8284
+ARG PORTAL_PUBLIC_URL=http://192.168.4.143:8284
+ARG SYREV_FRONTEND_PUBLIC_URL=http://192.168.4.143:8284/syrev
+ARG SYREV_BACKEND_PUBLIC_URL=http://192.168.4.143:8284
 RUN sed -i "s|__KEYCLOAK_PUBLIC_URL__|${KEYCLOAK_PUBLIC_URL}|g" src/environments/environment.docker.ts && \
     sed -i "s|__PORTAL_PUBLIC_URL__|${PORTAL_PUBLIC_URL}|g" src/environments/environment.docker.ts && \
     sed -i "s|__SYREV_FRONTEND_PUBLIC_URL__|${SYREV_FRONTEND_PUBLIC_URL}|g" src/environments/environment.docker.ts && \

@@ -1,8 +1,8 @@
 export const environment = {
   production: false,
-  portalUrl: 'http://localhost:4202',
+  portalUrl: 'http://192.168.4.143:8284',
   keycloak: {
-    url: 'http://localhost:8284',
+    url: 'http://192.168.4.143:8284',
     realm: 'douanes',
     clientId: 'dgd-portal',
   },

@@ -18,7 +18,7 @@ export function getPortalUrl(): string {
   if (portalUrl) {
     return portalUrl.replace(/\/$/, '');
   }
-  return 'http://localhost:8284';
+  return 'http://192.168.4.143:8284';
 }
 
 /** Origine SYREV (cette application Angular). */
@@ -32,7 +32,7 @@ export function getSyrevOrigin(): string {
   if (syrevUrl) {
     return syrevUrl.replace(/\/$/, '');
   }
-  return 'http://localhost:8284/syrev';
+  return 'http://192.168.4.143:8284/syrev';
 }
 
 export function getPortalRedirectUrl(): string {
