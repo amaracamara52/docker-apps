@@ -4,11 +4,69 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-ENV_FILE=".env.test"
+REPLACE=false
+if [[ "${1:-}" == "--replace" ]]; then
+  REPLACE=true
+  shift
+fi
+
+ENV_FILE="${1:-.env.test}"
 if [[ ! -f "$ENV_FILE" ]]; then
   echo "⚠  $ENV_FILE absent — copie depuis .env.test.example"
   cp .env.test.example "$ENV_FILE"
 fi
 
-echo "▶ Environnement TEST — $ENV_FILE (port $(grep GATEWAY_PORT "$ENV_FILE" | cut -d= -f2))"
+"$ROOT/scripts/init-test.sh" "$ENV_FILE"
+
+set -a
+# shellcheck disable=SC1090
+source "$ENV_FILE"
+set +a
+
+GATEWAY_PORT="${GATEWAY_PORT:-8284}"
+PROJECT="${COMPOSE_PROJECT_NAME:-douanes-test}"
+
+echo "▶ Environnement TEST — projet: $PROJECT, port: $GATEWAY_PORT"
+
+BLOCKING=""
+while IFS= read -r line; do
+  name="${line%%$'\t'*}"
+  [[ -z "$name" ]] && continue
+  case "$name" in
+    "${PROJECT}-gateway-"*) continue ;;
+  esac
+  BLOCKING="${BLOCKING}${name}"$'\n'
+done < <(docker ps --format '{{.Names}}\t{{.Ports}}' 2>/dev/null | grep ":${GATEWAY_PORT}->" || true)
+
+if [[ -n "$BLOCKING" ]]; then
+  echo "⚠ Port $GATEWAY_PORT déjà utilisé par :"
+  while IFS= read -r container; do
+    [[ -z "$container" ]] && continue
+    echo "    - $container"
+  done <<< "$BLOCKING"
+
+  if [[ "$REPLACE" == true ]]; then
+    echo "  → Arrêt des stacks conflictuelles (--replace)..."
+    while IFS= read -r container; do
+      [[ -z "$container" ]] && continue
+      other_project="${container%-gateway-*}"
+      docker compose -p "$other_project" down 2>/dev/null || docker stop "$container" 2>/dev/null || true
+    done <<< "$BLOCKING"
+    sleep 2
+  else
+    echo
+    echo "✗ Port $GATEWAY_PORT occupé. Relancez avec : ./scripts/start-test.sh --replace"
+    exit 1
+  fi
+fi
+
 docker compose --env-file "$ENV_FILE" up -d --build
+
+echo
+echo "✅ Stack TEST démarrée ($PROJECT)"
+echo "   Portail  : ${PORTAL_PUBLIC_URL:-http://localhost:$GATEWAY_PORT}"
+echo "   SYREV    : ${SYREV_FRONTEND_PUBLIC_URL:-http://localhost:$GATEWAY_PORT/syrev/}"
+echo "   Keycloak : ${KEYCLOAK_PUBLIC_URL:-http://localhost:$GATEWAY_PORT}/admin"
+echo
+echo "   Logs     : docker compose --env-file $ENV_FILE logs -f"
+echo "   Arrêt    : ./scripts/stop-test.sh"
