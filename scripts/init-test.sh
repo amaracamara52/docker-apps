@@ -28,7 +28,7 @@ set +a
 
 DB_HOST_DOCKER="${DB_HOST_DOCKER:-host.docker.internal}"
 DB_PORT="${DB_PORT:-5432}"
-SYREV_DB_NAME="${SYREV_DB_NAME:-schedule-parc_db_test}"
+SYREV_DB_NAME="${SYREV_DB_NAME:-syrev_test_db}"
 KEYCLOAK_DB_NAME="${KEYCLOAK_DB_NAME:-keycloak_test}"
 SYREV_DB_USER="${SYREV_DB_USER:-douane}"
 SYREV_DB_PASSWORD="${SYREV_DB_PASSWORD:-douane2025}"

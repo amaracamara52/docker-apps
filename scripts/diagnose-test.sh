@@ -29,9 +29,6 @@ echo "   SYREV_DB_NAME      = ${SYREV_DB_NAME:-?}"
 echo "   DB_HOST            = ${DB_HOST:-?}"
 echo "   DB_HOST_DOCKER     = ${DB_HOST_DOCKER:-?}"
 echo "   KEYCLOAK_PUBLIC_URL= ${KEYCLOAK_PUBLIC_URL:-?}"
-if [[ "${SYREV_DB_NAME:-}" == "syrev_test_db" ]]; then
-  echo "   ⚠ SYREV_DB_NAME=syrev_test_db — utilisez schedule-parc_db_test"
-fi
 echo
 
 echo "▶ 3. HTTP depuis l'hôte"

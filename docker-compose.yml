@@ -122,7 +122,7 @@ services:
       TOMCAT_MAX_THREADS: ${TOMCAT_MAX_THREADS:-200}
       CACHE_DASHBOARD_TTL: ${CACHE_DASHBOARD_TTL:-120}
       CACHE_EVOLUTION_TTL: ${CACHE_EVOLUTION_TTL:-180}
-      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--Xmx512m -XX:MaxMetaspaceSize=256m -XX:+UseContainerSupport}
+      JAVA_TOOL_OPTIONS: "${JAVA_TOOL_OPTIONS:--Xmx512m -XX:MaxMetaspaceSize=256m -XX:+UseContainerSupport}"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
