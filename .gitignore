@@ -44,3 +44,4 @@ logs/
 !**/src/**/*.jar
 tmp/
 out/
+.db_host_docker.resolved

@@ -23,6 +23,11 @@ set -a
 source "$ENV_FILE"
 set +a
 
+if [[ -f "$ROOT/.db_host_docker.resolved" ]]; then
+  DB_HOST_DOCKER="$(tr -d '[:space:]' < "$ROOT/.db_host_docker.resolved")"
+  export DB_HOST_DOCKER
+fi
+
 GATEWAY_PORT="${GATEWAY_PORT:-8284}"
 PROJECT="${COMPOSE_PROJECT_NAME:-douanes-test}"
 
@@ -60,13 +65,44 @@ if [[ -n "$BLOCKING" ]]; then
   fi
 fi
 
-docker compose --env-file "$ENV_FILE" up -d --build
+UP_FLAGS=(-d --build)
+if [[ "$REPLACE" == true ]]; then
+  UP_FLAGS+=(--force-recreate)
+fi
+
+docker compose --env-file "$ENV_FILE" up "${UP_FLAGS[@]}"
 
 echo
-echo "✅ Stack TEST démarrée ($PROJECT)"
+echo "▶ Recréation gateway (résolution DNS upstream à jour — important sur Ubuntu)"
+docker compose --env-file "$ENV_FILE" up -d --force-recreate --no-deps gateway
+
+echo "▶ Attente disponibilité portail..."
+READY=false
+for _ in $(seq 1 45); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 3 "http://127.0.0.1:${GATEWAY_PORT}/" 2>/dev/null || echo "000")
+  if [[ "$code" == "200" ]]; then
+    READY=true
+    break
+  fi
+  sleep 2
+done
+
+echo
+if [[ "$READY" == true ]]; then
+  echo "✅ Stack TEST démarrée ($PROJECT)"
+else
+  echo "⚠ Stack démarrée mais le portail répond HTTP $code (502 ?)"
+  echo "  Lancez le diagnostic : ./scripts/diagnose-test.sh"
+fi
+
 echo "   Portail  : ${PORTAL_PUBLIC_URL:-http://localhost:$GATEWAY_PORT}"
 echo "   SYREV    : ${SYREV_FRONTEND_PUBLIC_URL:-http://localhost:$GATEWAY_PORT/syrev/}"
 echo "   Keycloak : ${KEYCLOAK_PUBLIC_URL:-http://localhost:$GATEWAY_PORT}/admin"
 echo
 echo "   Logs     : docker compose --env-file $ENV_FILE logs -f"
+echo "   Diagnostic: ./scripts/diagnose-test.sh"
 echo "   Arrêt    : ./scripts/stop-test.sh"
+
+if [[ "$READY" != true ]]; then
+  exit 1
+fi

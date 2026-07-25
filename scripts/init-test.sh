@@ -42,6 +42,40 @@ if [[ -z "$DB_ADMIN_PASSWORD" ]]; then
   exit 1
 fi
 
+try_psql_admin() {
+  local host="$1"
+  docker run --rm \
+    --add-host=host.docker.internal:host-gateway \
+    -e PGPASSWORD="$DB_ADMIN_PASSWORD" \
+    postgres:16-alpine \
+    psql -h "$host" -U "$DB_ADMIN_USER" -d postgres -c "SELECT 1;" >/dev/null 2>&1
+}
+
+# Détection automatique de l'hôte PG accessible depuis Docker (Ubuntu vs Mac)
+resolve_db_host_docker() {
+  local candidate seen=""
+  for candidate in "${DB_HOST_DOCKER:-host.docker.internal}" "${DB_HOST:-}" "host.docker.internal"; do
+    [[ -z "$candidate" ]] && continue
+    [[ " $seen " == *" $candidate "* ]] && continue
+    seen="$seen $candidate"
+    if try_psql_admin "$candidate"; then
+      if [[ "$candidate" != "${DB_HOST_DOCKER:-}" ]]; then
+        echo "  ⚠ Connexion via $candidate (DB_HOST_DOCKER=${DB_HOST_DOCKER:-} inaccessible)"
+        echo "    → Mettez à jour $ENV_FILE : DB_HOST_DOCKER=$candidate"
+      fi
+      DB_HOST_DOCKER="$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+if ! resolve_db_host_docker; then
+  echo "  ✗ Aucun hôte PostgreSQL accessible depuis Docker"
+  echo "    Essayez DB_HOST_DOCKER=${DB_HOST:-192.168.4.143} dans $ENV_FILE"
+  exit 1
+fi
+
 psql_admin() {
   docker run --rm \
     --add-host=host.docker.internal:host-gateway \
@@ -103,6 +137,9 @@ psql_app -d "$SYREV_DB_NAME" -c "SELECT current_user, current_database();" >/dev
 psql_app -d "$KEYCLOAK_DB_NAME" -c "SELECT current_user, current_database();" >/dev/null
 psql_app -d "$KEYCLOAK_DB_NAME" -c "CREATE TABLE IF NOT EXISTS _init_perm_check (id int); DROP TABLE _init_perm_check;" >/dev/null
 echo "  ✓ Droits CREATE sur schema public OK"
+
+echo "$DB_HOST_DOCKER" > "$ROOT/.db_host_docker.resolved"
+echo "  ✓ Hôte Docker PostgreSQL retenu : $DB_HOST_DOCKER"
 
 echo
 echo "✅ Environnement TEST prêt — lancez : ./scripts/start-test.sh"
