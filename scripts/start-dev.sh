@@ -72,8 +72,11 @@ fi
 docker compose --env-file "$ENV_FILE" up -d --build
 
 echo
-echo "▶ Keycloak : PKCE optionnel pour clients SPA (HTTP recette sans Web Crypto)"
-"$ROOT/scripts/fix-keycloak-pkce.sh" "$ENV_FILE"
+echo "▶ Keycloak : HTTP recette (PKCE optionnel, SSL désactivé)"
+if ! "$ROOT/scripts/fix-keycloak-pkce.sh" "$ENV_FILE"; then
+  echo "✗ Échec configuration Keycloak — voir messages ci-dessus"
+  exit 1
+fi
 
 echo
 echo "✅ Stack DEV démarrée ($PROJECT)"
