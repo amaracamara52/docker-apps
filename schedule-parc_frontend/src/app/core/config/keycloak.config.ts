@@ -1,5 +1,6 @@
 import type { KeycloakInitOptions } from 'keycloak-js';
 import { environment } from '../../../environments/environment';
+import { ensureCryptoSubtleForPkce } from '../polyfills/crypto-subtle-pkce.polyfill';
 
 export interface KeycloakEnvironmentConfig {
   url: string;
@@ -12,25 +13,23 @@ export const PORTAL_ENTRY_SESSION_KEY = 'syrev_from_portal';
 
 export type PkceMethod = 'S256' | false;
 
-/** S256 = HTTPS / localhost sécurisé ; false = HTTP recette (keycloak-js 25 n'accepte pas plain). */
 export function getPkceMethod(): PkceMethod {
   const env = environment as typeof environment & {
     keycloakUsePkce?: boolean;
     keycloakPkceMethod?: PkceMethod;
   };
-  if (env.keycloakPkceMethod !== undefined) {
-    return env.keycloakPkceMethod;
-  }
   if (env.keycloakUsePkce === false) {
+    return false;
+  }
+  const configured = (env as { keycloakPkceMethod?: unknown }).keycloakPkceMethod;
+  if (configured === false) {
     return false;
   }
   if (typeof window === 'undefined') {
     return false;
   }
-  if (!window.isSecureContext) {
-    return false;
-  }
-  return typeof crypto !== 'undefined' && crypto.subtle ? 'S256' : false;
+  ensureCryptoSubtleForPkce();
+  return 'S256';
 }
 
 /** @deprecated Utiliser getPkceMethod() */

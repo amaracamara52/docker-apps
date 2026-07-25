@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Keycloak HTTP recette : PKCE désactivé (clients SPA) + SSL/HTTPS désactivé.
-# keycloak-js 25 n'accepte que pkceMethod S256 ou false — pas plain sur http://IP.
+# Keycloak HTTP recette : PKCE S256 + SSL/HTTPS désactivé (tous realms).
+# Frontend : polyfill crypto.subtle pour PKCE S256 sur http://IP.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -35,9 +35,10 @@ DB_HOST_DOCKER="${DB_HOST_DOCKER:-${DB_HOST:-192.168.4.143}}"
 DB_PORT="${DB_PORT:-5432}"
 DB_ADMIN_USER="${DB_ADMIN_USER:-postgres}"
 DB_ADMIN_PASSWORD="${DB_ADMIN_PASSWORD:-}"
+PKCE_METHOD="S256"
 SPA_CLIENTS=(dgd-portal syrev-app syspay-frontend)
 
-echo "▶ Keycloak : HTTP recette — PKCE désactivé, SSL désactivé ($REALM)"
+echo "▶ Keycloak : HTTP recette — PKCE $PKCE_METHOD, SSL désactivé ($REALM)"
 
 if [[ -z "$DB_ADMIN_PASSWORD" ]]; then
   echo "✗ DB_ADMIN_PASSWORD requis dans $ENV_FILE"
@@ -78,7 +79,7 @@ ORDER BY c.client_id;
 SQL
 }
 
-disable_pkce_sql() {
+apply_pkce_s256_sql() {
   psql_kc -t -A <<SQL
 DELETE FROM client_attributes ca
 USING client c, realm r
@@ -88,6 +89,13 @@ WHERE ca.client_id = c.id
   AND r.name = '${REALM}'
   AND ca.name = 'pkce.code.challenge.method';
 
+INSERT INTO client_attributes (client_id, name, value)
+SELECT c.id, 'pkce.code.challenge.method', '${PKCE_METHOD}'
+FROM client c
+JOIN realm r ON c.realm_id = r.id
+WHERE r.name = '${REALM}'
+  AND c.client_id = ANY(ARRAY['dgd-portal','syrev-app','syspay-frontend']);
+
 UPDATE realm SET ssl_required = 'none';
 
 SELECT count(*)
@@ -96,7 +104,8 @@ JOIN client c ON ca.client_id = c.id
 JOIN realm r ON c.realm_id = r.id
 WHERE r.name = '${REALM}'
   AND c.client_id = ANY(ARRAY['dgd-portal','syrev-app','syspay-frontend'])
-  AND ca.name = 'pkce.code.challenge.method';
+  AND ca.name = 'pkce.code.challenge.method'
+  AND ca.value = '${PKCE_METHOD}';
 SQL
 }
 
@@ -110,10 +119,10 @@ import_realm_override() {
     --override true
 }
 
-verify_auth_without_pkce() {
+verify_auth_s256_pkce() {
   local encoded_redirect auth_url auth_code location body
   encoded_redirect="$(python3 -c "import urllib.parse; print(urllib.parse.quote('${REDIRECT_URI}', safe=''))")"
-  auth_url="http://127.0.0.1:${GATEWAY_PORT}/realms/${REALM}/protocol/openid-connect/auth?client_id=dgd-portal&redirect_uri=${encoded_redirect}&response_type=code&scope=openid&state=test"
+  auth_url="http://127.0.0.1:${GATEWAY_PORT}/realms/${REALM}/protocol/openid-connect/auth?client_id=dgd-portal&redirect_uri=${encoded_redirect}&response_type=code&scope=openid&state=test&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK_ORLQ0Z&code_challenge_method=S256"
   auth_code="$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 8 "$auth_url" 2>/dev/null || echo "000")"
   location="$(curl -s -o /dev/null -w '%{redirect_url}' --connect-timeout 8 "$auth_url" 2>/dev/null || true)"
   body="$(curl -s --connect-timeout 8 "$auth_url" 2>/dev/null | head -c 500 || true)"
@@ -163,26 +172,26 @@ verify_clients_kcadm() {
     --user "$ADMIN_USER" \
     --password "$ADMIN_PASSWORD" >/dev/null 2>&1 || true
 
-  echo "  → Vérification clients SPA (PKCE désactivé)"
+  echo "  → Vérification clients SPA (PKCE $PKCE_METHOD)"
   for client_id in "${SPA_CLIENTS[@]}"; do
     pkce_val="$(docker exec "$KEYCLOAK_CID" "$KCADM" get clients -r "$REALM" \
       -q "clientId=$client_id" --fields 'attributes.pkce.code.challenge.method' --format csv --noquotes 2>/dev/null \
       | tail -1 || true)"
-    if [[ -n "$pkce_val" && "$pkce_val" != '""' && "$pkce_val" != "" && "$pkce_val" != "attributes.pkce.code.challenge.method" ]]; then
+    if [[ "$pkce_val" != "$PKCE_METHOD" ]]; then
       internal_id="$(docker exec "$KEYCLOAK_CID" "$KCADM" get clients -r "$REALM" \
         -q "clientId=$client_id" --fields id --format csv --noquotes 2>/dev/null | tail -1 || true)"
       if [[ -n "$internal_id" && "$internal_id" != "id" ]]; then
         docker exec "$KEYCLOAK_CID" "$KCADM" update "clients/$internal_id" -r "$REALM" \
-          -s 'attributes.pkce.code.challenge.method=' >/dev/null 2>&1 || true
+          -s "attributes.pkce.code.challenge.method=${PKCE_METHOD}" >/dev/null 2>&1 || true
         pkce_val="$(docker exec "$KEYCLOAK_CID" "$KCADM" get clients -r "$REALM" \
           -q "clientId=$client_id" --fields 'attributes.pkce.code.challenge.method' --format csv --noquotes 2>/dev/null \
           | tail -1 || true)"
       fi
     fi
-    if [[ -z "$pkce_val" || "$pkce_val" == '""' || "$pkce_val" == "" || "$pkce_val" == "attributes.pkce.code.challenge.method" ]]; then
-      echo "  ✓ $client_id : PKCE désactivé"
+    if [[ "$pkce_val" == "$PKCE_METHOD" ]]; then
+      echo "  ✓ $client_id : PKCE $PKCE_METHOD"
     else
-      echo "  ✗ $client_id : PKCE=$pkce_val (attendu : aucun)"
+      echo "  ✗ $client_id : PKCE=$pkce_val (attendu $PKCE_METHOD)"
       failed=1
     fi
   done
@@ -198,9 +207,9 @@ else
   sleep 2
   echo "  → État PKCE en base (avant)"
   show_pkce_in_db | sed 's/^/    /' || true
-  echo "  → PostgreSQL : suppression PKCE obligatoire, sslRequired=none"
-  PKCE_COUNT="$(disable_pkce_sql | tail -1 | tr -d '[:space:]')"
-  echo "  ✓ Attributs PKCE restants : ${PKCE_COUNT:-0} — SSL désactivé en base"
+  echo "  → PostgreSQL : PKCE → $PKCE_METHOD, sslRequired=none"
+  S256_COUNT="$(apply_pkce_s256_sql | tail -1 | tr -d '[:space:]')"
+  echo "  ✓ Clients PKCE $PKCE_METHOD : ${S256_COUNT:-0} — SSL désactivé en base"
 fi
 
 echo "  → Redémarrage Keycloak"
@@ -213,10 +222,10 @@ failed=0
 verify_ssl_disabled_kcadm || failed=1
 verify_clients_kcadm || failed=1
 
-if verify_auth_without_pkce; then
-  echo "  ✓ Auth sans PKCE OK"
+if verify_auth_s256_pkce; then
+  echo "  ✓ Auth PKCE S256 OK"
 else
-  echo "  ✗ Auth sans PKCE échoue"
+  echo "  ✗ Auth PKCE S256 échoue"
   failed=1
 fi
 
@@ -231,7 +240,7 @@ if [[ "$failed" -ne 0 && "$RESET_REALM" == false ]]; then
   failed=0
   verify_ssl_disabled_kcadm || failed=1
   verify_clients_kcadm || failed=1
-  verify_auth_without_pkce && echo "  ✓ Auth sans PKCE OK (après réimport)" || failed=1
+  verify_auth_s256_pkce && echo "  ✓ Auth PKCE S256 OK (après réimport)" || failed=1
 fi
 
 if [[ "$failed" -ne 0 ]]; then
