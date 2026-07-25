@@ -16,7 +16,10 @@ RUN sed -i "s|__KEYCLOAK_PUBLIC_URL__|${KEYCLOAK_PUBLIC_URL}|g" src/environments
 RUN npm run build -- --configuration=docker
 
 FROM nginx:1.27-alpine
+RUN apk add --no-cache curl
 COPY --from=build /app/dist/portal-dgd/browser /usr/share/nginx/html
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+HEALTHCHECK --interval=10s --timeout=5s --retries=5 --start-period=10s \
+  CMD curl -sf http://127.0.0.1/ >/dev/null || exit 1
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
