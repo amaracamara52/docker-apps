@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Keycloak HTTP recette : PKCE plain pour dgd-portal, syrev-app, syspay-frontend.
+# Keycloak HTTP recette : PKCE plain + SSL/HTTPS désactivé (tous realms).
 # plain = compatible http://192.168.x.x (pas de crypto.subtle).
 set -euo pipefail
 
@@ -38,7 +38,7 @@ DB_ADMIN_PASSWORD="${DB_ADMIN_PASSWORD:-}"
 PKCE_METHOD="plain"
 SPA_CLIENTS=(dgd-portal syrev-app syspay-frontend)
 
-echo "▶ Keycloak : PKCE $PKCE_METHOD pour HTTP ($REALM)"
+echo "▶ Keycloak : HTTP recette — PKCE $PKCE_METHOD, SSL désactivé ($REALM)"
 
 if [[ -z "$DB_ADMIN_PASSWORD" ]]; then
   echo "✗ DB_ADMIN_PASSWORD requis dans $ENV_FILE"
@@ -96,7 +96,7 @@ JOIN realm r ON c.realm_id = r.id
 WHERE r.name = '${REALM}'
   AND c.client_id = ANY(ARRAY['dgd-portal','syrev-app','syspay-frontend']);
 
-UPDATE realm SET ssl_required = 'none' WHERE name = '${REALM}';
+UPDATE realm SET ssl_required = 'none';
 
 SELECT count(*)
 FROM client_attributes ca
@@ -134,6 +134,32 @@ verify_auth_plain_pkce() {
     return 0
   fi
   return 1
+}
+
+verify_ssl_disabled_kcadm() {
+  [[ -z "${KEYCLOAK_CID:-}" ]] && return 1
+  echo "  → Vérification SSL désactivé (sslRequired=none)"
+  local failed=0 realm_name ssl_val
+  for realm_name in master "$REALM"; do
+    ssl_val="$(docker exec "$KEYCLOAK_CID" "$KCADM" get "realms/$realm_name" \
+      --fields sslRequired --format csv --noquotes 2>/dev/null | tail -1 || true)"
+    if [[ "$ssl_val" == "none" || "$ssl_val" == "NONE" ]]; then
+      echo "  ✓ realm $realm_name : sslRequired=none"
+    else
+      echo "  → realm $realm_name : correction sslRequired ($ssl_val → none)"
+      docker exec "$KEYCLOAK_CID" "$KCADM" update "realms/$realm_name" \
+        -s sslRequired=none >/dev/null 2>&1 || true
+      ssl_val="$(docker exec "$KEYCLOAK_CID" "$KCADM" get "realms/$realm_name" \
+        --fields sslRequired --format csv --noquotes 2>/dev/null | tail -1 || true)"
+      if [[ "$ssl_val" == "none" || "$ssl_val" == "NONE" ]]; then
+        echo "  ✓ realm $realm_name : sslRequired=none"
+      else
+        echo "  ✗ realm $realm_name : sslRequired=$ssl_val"
+        failed=1
+      fi
+    fi
+  done
+  return "$failed"
 }
 
 verify_clients_kcadm() {
@@ -183,9 +209,9 @@ else
   sleep 2
   echo "  → État PKCE en base (avant)"
   show_pkce_in_db | sed 's/^/    /' || true
-  echo "  → PostgreSQL : PKCE → $PKCE_METHOD"
+  echo "  → PostgreSQL : PKCE → $PKCE_METHOD, sslRequired=none (tous realms)"
   PLAIN_COUNT="$(apply_pkce_plain_sql | tail -1 | tr -d '[:space:]')"
-  echo "  ✓ Clients configurés PKCE $PKCE_METHOD : ${PLAIN_COUNT:-0}"
+  echo "  ✓ Clients PKCE $PKCE_METHOD : ${PLAIN_COUNT:-0} — SSL désactivé en base"
 fi
 
 echo "  → Redémarrage Keycloak"
@@ -195,6 +221,7 @@ sleep 5
 KEYCLOAK_CID="$(docker compose --env-file "$ENV_FILE" ps -q keycloak 2>/dev/null | head -1 || true)"
 
 failed=0
+verify_ssl_disabled_kcadm || failed=1
 verify_clients_kcadm || failed=1
 
 if verify_auth_plain_pkce; then
@@ -213,6 +240,7 @@ if [[ "$failed" -ne 0 && "$RESET_REALM" == false ]]; then
   sleep 5
   KEYCLOAK_CID="$(docker compose --env-file "$ENV_FILE" ps -q keycloak 2>/dev/null | head -1 || true)"
   failed=0
+  verify_ssl_disabled_kcadm || failed=1
   verify_clients_kcadm || failed=1
   verify_auth_plain_pkce && echo "  ✓ Auth PKCE plain OK (après réimport)" || failed=1
 fi

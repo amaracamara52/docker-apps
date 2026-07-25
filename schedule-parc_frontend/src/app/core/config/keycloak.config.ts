@@ -1,3 +1,4 @@
+import type { KeycloakInitOptions } from 'keycloak-js';
 import { environment } from '../../../environments/environment';
 
 export interface KeycloakEnvironmentConfig {
@@ -108,14 +109,7 @@ export function getKeycloakPostLogoutRedirectUri(): string {
 }
 
 /** Init SSO — session ouverte par le portail DGD (pas de login direct sur SYREV). */
-export function getKeycloakInitOptions(): {
-  onLoad: 'check-sso';
-  checkLoginIframe: boolean;
-  redirectUri: string;
-  enableLogging: boolean;
-  pkceMethod: PkceMethod;
-  silentCheckSsoRedirectUri?: string;
-} {
+export function getKeycloakInitOptions(): KeycloakInitOptions {
   const origin = getSyrevOrigin();
   const pkceMethod = getPkceMethod();
 
@@ -137,7 +131,7 @@ export function getKeycloakInitOptions(): {
       checkLoginIframe: false,
       redirectUri: origin,
       enableLogging: !environment.production,
-    };
+    } as unknown as KeycloakInitOptions;
   }
 
   return {

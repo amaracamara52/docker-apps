@@ -1,3 +1,4 @@
+import type { KeycloakInitOptions } from 'keycloak-js';
 import { environment } from '../../../environments/environment';
 
 type PortalEnvironment = typeof environment & {
@@ -33,12 +34,7 @@ export function getPortalOrigin(): string {
 }
 
 /** Options Keycloak — plain PKCE sur http://IP, S256 sur HTTPS. */
-export function getPortalKeycloakInitOptions(): {
-  onLoad: 'login-required';
-  checkLoginIframe: boolean;
-  pkceMethod: PkceMethod;
-  silentCheckSsoRedirectUri?: string;
-} {
+export function getPortalKeycloakInitOptions(): KeycloakInitOptions {
   const origin = getPortalOrigin();
   const pkceMethod = getPkceMethod();
 
@@ -52,11 +48,12 @@ export function getPortalKeycloakInitOptions(): {
   }
 
   if (pkceMethod === 'plain') {
+    // keycloak-js supporte plain à l'exécution ; types TS limités à S256 | false
     return {
       onLoad: 'login-required',
       pkceMethod: 'plain',
       checkLoginIframe: false,
-    };
+    } as unknown as KeycloakInitOptions;
   }
 
   return {

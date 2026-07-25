@@ -2,12 +2,12 @@ export const environment = {
   production: true,
   /** HTTP recette — PKCE plain (compatible http://IP sans Web Crypto) */
   keycloakPkceMethod: 'plain' as const,
-  portalUrl: '__PORTAL_PUBLIC_URL__',
-  syrevUrl: '__SYREV_FRONTEND_PUBLIC_URL__',
+  portalUrl: 'http://192.168.4.143:8284',
+  syrevUrl: 'http://192.168.4.143:8284/syrev',
   apiUrl: '',
   defaultauth: '',
   keycloak: {
-    url: '__KEYCLOAK_PUBLIC_URL__',
+    url: 'http://192.168.4.143:8284',
     realm: 'douanes',
     clientId: 'syrev-app',
   },
