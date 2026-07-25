@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap');
+/* Polices système — évite timeout Google Fonts sur réseau LAN sans Internet */
+$font-family: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
 :root {
   --dgd-navy: #0d2137;

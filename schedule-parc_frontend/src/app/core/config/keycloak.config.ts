@@ -9,12 +9,19 @@ export interface KeycloakEnvironmentConfig {
 
 export const PORTAL_ENTRY_SESSION_KEY = 'syrev_from_portal';
 
-/** HTTPS ou localhost — requis pour Web Crypto / PKCE. */
-export function isBrowserSecureContext(): boolean {
+/** Web Crypto utilisable (HTTPS, localhost — pas http://IP). */
+export function canUsePkce(): boolean {
+  const env = environment as typeof environment & { keycloakUsePkce?: boolean };
+  if (env.keycloakUsePkce === false) {
+    return false;
+  }
   if (typeof window === 'undefined') {
     return false;
   }
-  return window.isSecureContext === true;
+  if (!window.isSecureContext) {
+    return false;
+  }
+  return typeof crypto !== 'undefined' && !!crypto.subtle;
 }
 
 /** URL du portail DGD (login utilisateur). */
@@ -97,7 +104,7 @@ export function getKeycloakInitOptions(): {
   silentCheckSsoRedirectUri?: string;
 } {
   const origin = getSyrevOrigin();
-  const secure = isBrowserSecureContext();
+  const secure = canUsePkce();
 
   if (secure) {
     return {

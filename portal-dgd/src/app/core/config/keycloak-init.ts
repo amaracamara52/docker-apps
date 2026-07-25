@@ -1,11 +1,20 @@
 import { environment } from '../../../environments/environment';
 
-/** HTTPS ou localhost — requis pour Web Crypto / PKCE. */
-export function isBrowserSecureContext(): boolean {
+type PortalEnvironment = typeof environment & { keycloakUsePkce?: boolean };
+
+/** Web Crypto utilisable (HTTPS, localhost — pas http://IP). */
+export function canUsePkce(): boolean {
+  const env = environment as PortalEnvironment;
+  if (env.keycloakUsePkce === false) {
+    return false;
+  }
   if (typeof window === 'undefined') {
     return false;
   }
-  return window.isSecureContext === true;
+  if (!window.isSecureContext) {
+    return false;
+  }
+  return typeof crypto !== 'undefined' && !!crypto.subtle;
 }
 
 export function getPortalOrigin(): string {
@@ -15,7 +24,7 @@ export function getPortalOrigin(): string {
   return environment.portalUrl.replace(/\/$/, '');
 }
 
-/** Options Keycloak portail — pkceMethod:false obligatoire sur http://IP (keycloak-js 26 default S256). */
+/** Options Keycloak — pkceMethod:false obligatoire sur http://IP (keycloak-js 26 default S256). */
 export function getPortalKeycloakInitOptions(): {
   onLoad: 'login-required';
   checkLoginIframe: boolean;
@@ -23,9 +32,8 @@ export function getPortalKeycloakInitOptions(): {
   silentCheckSsoRedirectUri?: string;
 } {
   const origin = getPortalOrigin();
-  const secure = isBrowserSecureContext();
 
-  if (secure) {
+  if (canUsePkce()) {
     return {
       onLoad: 'login-required',
       silentCheckSsoRedirectUri: `${origin}/assets/silent-check-sso.html`,
