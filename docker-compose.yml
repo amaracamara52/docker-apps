@@ -144,6 +144,8 @@ services:
         KEYCLOAK_PUBLIC_URL: ${KEYCLOAK_PUBLIC_URL:-http://192.168.4.143:8284}
         PORTAL_PUBLIC_URL: ${PORTAL_PUBLIC_URL:-http://192.168.4.143:8284}
         SYREV_FRONTEND_PUBLIC_URL: ${SYREV_FRONTEND_PUBLIC_URL:-http://192.168.4.143:8284/syrev/}
+    volumes:
+      - ./portal-dgd/docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       keycloak:
         condition: service_healthy
@@ -166,6 +168,8 @@ services:
         PORTAL_PUBLIC_URL: ${PORTAL_PUBLIC_URL:-http://192.168.4.143:8284}
         SYREV_FRONTEND_PUBLIC_URL: ${SYREV_FRONTEND_PUBLIC_URL:-http://192.168.4.143:8284/syrev/}
         SYREV_BACKEND_PUBLIC_URL: ${SYREV_BACKEND_PUBLIC_URL:-http://192.168.4.143:8284}
+    volumes:
+      - ./schedule-parc_frontend/docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - syrev-backend
       - keycloak

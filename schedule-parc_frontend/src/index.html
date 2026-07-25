@@ -28,8 +28,25 @@
       } catch (e) { /* ignore */ }
     })();
   </script>
+  <meta http-equiv="Expires" content="0">
+  <script>
+    (function () {
+      var reloadKey = 'syrev-stale-chunk-reload';
+      window.addEventListener('error', function (event) {
+        var target = event.target;
+        if (!target || target.tagName !== 'SCRIPT') return;
+        var src = target.src || '';
+        if (!/\.js(?:\?|$)/.test(src)) return;
+        if (sessionStorage.getItem(reloadKey)) return;
+        sessionStorage.setItem(reloadKey, '1');
+        var url = new URL(window.location.href);
+        url.searchParams.set('_cb', String(Date.now()));
+        window.location.replace(url.toString());
+      }, true);
+    })();
+  </script>
   <!-- <base href="/velzon/angular/master/"> -->
-  <base href="/">
+  <base href="/syrev/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- <link rel="icon" type="image/x-icon" href="assets/images/logo_camad.png"> -->
   <!-- <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAbvyBxmMbFhrzP9Z8moyYr6dCr-pzjhBE"></script> -->
