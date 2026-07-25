@@ -3,12 +3,9 @@ import { environment } from '../../../environments/environment';
 /** HTTPS ou localhost — requis pour Web Crypto / PKCE. */
 export function isBrowserSecureContext(): boolean {
   if (typeof window === 'undefined') {
-    return true;
+    return false;
   }
-  if (window.isSecureContext) {
-    return true;
-  }
-  return typeof crypto !== 'undefined' && !!crypto.subtle;
+  return window.isSecureContext === true;
 }
 
 export function getPortalOrigin(): string {
@@ -18,11 +15,11 @@ export function getPortalOrigin(): string {
   return environment.portalUrl.replace(/\/$/, '');
 }
 
-/** Options Keycloak portail — sans PKCE sur http://IP (recette LAN). */
+/** Options Keycloak portail — pkceMethod:false obligatoire sur http://IP (keycloak-js 26 default S256). */
 export function getPortalKeycloakInitOptions(): {
   onLoad: 'login-required';
   checkLoginIframe: boolean;
-  pkceMethod?: 'S256';
+  pkceMethod: 'S256' | false;
   silentCheckSsoRedirectUri?: string;
 } {
   const origin = getPortalOrigin();
@@ -39,6 +36,7 @@ export function getPortalKeycloakInitOptions(): {
 
   return {
     onLoad: 'login-required',
+    pkceMethod: false,
     checkLoginIframe: false,
   };
 }

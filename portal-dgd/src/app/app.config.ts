@@ -23,7 +23,9 @@ export const appConfig: ApplicationConfig = {
         realm: environment.keycloak.realm,
         clientId: environment.keycloak.clientId,
       },
-      initOptions: getPortalKeycloakInitOptions(),
+      initOptions: {
+        ...getPortalKeycloakInitOptions(),
+      },
       features: [
         withAutoRefreshToken({
           onInactivityTimeout: 'logout',

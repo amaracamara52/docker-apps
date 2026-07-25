@@ -12,12 +12,9 @@ export const PORTAL_ENTRY_SESSION_KEY = 'syrev_from_portal';
 /** HTTPS ou localhost — requis pour Web Crypto / PKCE. */
 export function isBrowserSecureContext(): boolean {
   if (typeof window === 'undefined') {
-    return true;
+    return false;
   }
-  if (window.isSecureContext) {
-    return true;
-  }
-  return typeof crypto !== 'undefined' && !!crypto.subtle;
+  return window.isSecureContext === true;
 }
 
 /** URL du portail DGD (login utilisateur). */
@@ -96,7 +93,7 @@ export function getKeycloakInitOptions(): {
   checkLoginIframe: boolean;
   redirectUri: string;
   enableLogging: boolean;
-  pkceMethod?: 'S256';
+  pkceMethod: 'S256' | false;
   silentCheckSsoRedirectUri?: string;
 } {
   const origin = getSyrevOrigin();
@@ -113,9 +110,9 @@ export function getKeycloakInitOptions(): {
     };
   }
 
-  // http://192.168.x.x — pas de Web Crypto : pas de PKCE ni iframe silent SSO
   return {
     onLoad: 'check-sso',
+    pkceMethod: false,
     checkLoginIframe: false,
     redirectUri: origin,
     enableLogging: !environment.production,
