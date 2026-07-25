@@ -3,7 +3,7 @@
    Keycloak 24 — login, reset password, erreurs
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+/* Polices système — pas de dépendance Google Fonts (réseau LAN sans Internet) */
 
 :root {
   --dgd-navy: #0a1628;
@@ -21,7 +21,7 @@
 /* ---- Reset Keycloak defaults ---- */
 .login-pf body,
 body {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
   background: var(--dgd-navy) !important;
   min-height: 100vh;
   margin: 0;
@@ -204,7 +204,7 @@ label.pf-c-form__label {
 input[type="text"],
 input[type="password"],
 input[type="email"] {
-  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
   font-size: 0.9375rem !important;
   padding: 0.75rem 1rem !important;
   border: 1.5px solid var(--dgd-border) !important;
@@ -301,7 +301,7 @@ input::placeholder {
 #kc-form-buttons input[type="submit"],
 .btn-primary,
 .pf-c-button.pf-m-primary {
-  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
   font-size: 0.9375rem !important;
   font-weight: 700 !important;
   width: 100% !important;
