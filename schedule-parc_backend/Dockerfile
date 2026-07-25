@@ -20,4 +20,4 @@ EXPOSE 8091
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
   CMD wget -qO- http://localhost:8091/actuator/health || exit 1
 
-ENTRYPOINT ["sh", "-c", "java -XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -Dspring.profiles.active=${SPRING_PROFILES_ACTIVE:-docker} -jar app.war"]
+ENTRYPOINT ["sh", "-c", "java -XX:+UseContainerSupport -Dspring.profiles.active=${SPRING_PROFILES_ACTIVE:-docker} -jar app.war"]

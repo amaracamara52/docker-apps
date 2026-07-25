@@ -244,7 +244,6 @@
         "+"
       ],
       "attributes": {
-        "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "http://192.168.4.143:8284/*##http://192.168.4.143:8283/*##http://41.77.184.36:9084/*##http://localhost:4201/*",
         "portal.entry.url": "http://192.168.4.143:8284"
       },
