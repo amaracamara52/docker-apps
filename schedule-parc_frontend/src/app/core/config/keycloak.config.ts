@@ -9,9 +9,17 @@ export interface KeycloakEnvironmentConfig {
 
 export const PORTAL_ENTRY_SESSION_KEY = 'syrev_from_portal';
 
-/** Web Crypto utilisable (HTTPS, localhost — pas http://IP). */
-export function canUsePkce(): boolean {
-  const env = environment as typeof environment & { keycloakUsePkce?: boolean };
+export type PkceMethod = 'S256' | 'plain' | false;
+
+/** plain = HTTP sur IP LAN ; S256 = HTTPS / localhost sécurisé. */
+export function getPkceMethod(): PkceMethod {
+  const env = environment as typeof environment & {
+    keycloakUsePkce?: boolean;
+    keycloakPkceMethod?: PkceMethod;
+  };
+  if (env.keycloakPkceMethod !== undefined) {
+    return env.keycloakPkceMethod;
+  }
   if (env.keycloakUsePkce === false) {
     return false;
   }
@@ -19,9 +27,14 @@ export function canUsePkce(): boolean {
     return false;
   }
   if (!window.isSecureContext) {
-    return false;
+    return 'plain';
   }
-  return typeof crypto !== 'undefined' && !!crypto.subtle;
+  return typeof crypto !== 'undefined' && crypto.subtle ? 'S256' : 'plain';
+}
+
+/** @deprecated Utiliser getPkceMethod() */
+export function canUsePkce(): boolean {
+  return getPkceMethod() === 'S256';
 }
 
 /** URL du portail DGD (login utilisateur). */
@@ -100,17 +113,27 @@ export function getKeycloakInitOptions(): {
   checkLoginIframe: boolean;
   redirectUri: string;
   enableLogging: boolean;
-  pkceMethod: 'S256' | false;
+  pkceMethod: PkceMethod;
   silentCheckSsoRedirectUri?: string;
 } {
   const origin = getSyrevOrigin();
-  const secure = canUsePkce();
+  const pkceMethod = getPkceMethod();
 
-  if (secure) {
+  if (pkceMethod === 'S256') {
     return {
       onLoad: 'check-sso',
       silentCheckSsoRedirectUri: `${origin}/assets/silent-check-sso.html`,
       pkceMethod: 'S256',
+      checkLoginIframe: false,
+      redirectUri: origin,
+      enableLogging: !environment.production,
+    };
+  }
+
+  if (pkceMethod === 'plain') {
+    return {
+      onLoad: 'check-sso',
+      pkceMethod: 'plain',
       checkLoginIframe: false,
       redirectUri: origin,
       enableLogging: !environment.production,

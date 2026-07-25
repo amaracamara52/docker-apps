@@ -1,10 +1,18 @@
 import { environment } from '../../../environments/environment';
 
-type PortalEnvironment = typeof environment & { keycloakUsePkce?: boolean };
+type PortalEnvironment = typeof environment & {
+  keycloakUsePkce?: boolean;
+  keycloakPkceMethod?: 'S256' | 'plain' | false;
+};
 
-/** Web Crypto utilisable (HTTPS, localhost — pas http://IP). */
-export function canUsePkce(): boolean {
+/** plain = HTTP sur IP LAN (sans crypto.subtle) ; S256 = HTTPS / localhost sécurisé. */
+export type PkceMethod = 'S256' | 'plain' | false;
+
+export function getPkceMethod(): PkceMethod {
   const env = environment as PortalEnvironment;
+  if (env.keycloakPkceMethod !== undefined) {
+    return env.keycloakPkceMethod;
+  }
   if (env.keycloakUsePkce === false) {
     return false;
   }
@@ -12,9 +20,9 @@ export function canUsePkce(): boolean {
     return false;
   }
   if (!window.isSecureContext) {
-    return false;
+    return 'plain';
   }
-  return typeof crypto !== 'undefined' && !!crypto.subtle;
+  return typeof crypto !== 'undefined' && crypto.subtle ? 'S256' : 'plain';
 }
 
 export function getPortalOrigin(): string {
@@ -24,20 +32,29 @@ export function getPortalOrigin(): string {
   return environment.portalUrl.replace(/\/$/, '');
 }
 
-/** Options Keycloak — pkceMethod:false sur http://IP (pas de Web Crypto). */
+/** Options Keycloak — plain PKCE sur http://IP, S256 sur HTTPS. */
 export function getPortalKeycloakInitOptions(): {
   onLoad: 'login-required';
   checkLoginIframe: boolean;
-  pkceMethod: 'S256' | false;
+  pkceMethod: PkceMethod;
   silentCheckSsoRedirectUri?: string;
 } {
   const origin = getPortalOrigin();
+  const pkceMethod = getPkceMethod();
 
-  if (canUsePkce()) {
+  if (pkceMethod === 'S256') {
     return {
       onLoad: 'login-required',
       silentCheckSsoRedirectUri: `${origin}/assets/silent-check-sso.html`,
       pkceMethod: 'S256',
+      checkLoginIframe: false,
+    };
+  }
+
+  if (pkceMethod === 'plain') {
+    return {
+      onLoad: 'login-required',
+      pkceMethod: 'plain',
       checkLoginIframe: false,
     };
   }

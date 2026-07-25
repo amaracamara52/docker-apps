@@ -81,7 +81,7 @@ fi
 docker compose --env-file "$ENV_FILE" up "${UP_FLAGS[@]}"
 
 echo
-echo "▶ Keycloak : HTTP recette (PKCE optionnel, SSL désactivé)"
+echo "▶ Keycloak : HTTP recette (PKCE plain, SSL désactivé)"
 FIX_KC_ARGS=("$ENV_FILE")
 if [[ "$REPLACE" == true ]]; then
   FIX_KC_ARGS+=(--reset-realm)
