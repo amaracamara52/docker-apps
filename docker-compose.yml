@@ -54,18 +54,22 @@ services:
 
   keycloak:
     image: quay.io/keycloak/keycloak:24.0.5
+    entrypoint: ["/bin/sh", "-c"]
     command:
-      - start-dev
-      - --import-realm
+      - "/opt/keycloak/bin/kc.sh \"$$KEYCLOAK_START_MODE\" $$KEYCLOAK_EXTRA_ARGS"
     environment:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KEYCLOAK_START_MODE: ${KEYCLOAK_START_MODE:-start-dev}
+      KEYCLOAK_EXTRA_ARGS: ${KEYCLOAK_EXTRA_ARGS:---import-realm}
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://${DB_HOST_DOCKER:-${DB_HOST}}:${DB_PORT}/${KEYCLOAK_DB_NAME:-keycloak}?connectTimeout=10&socketTimeout=30
       KC_DB_USERNAME: ${KEYCLOAK_DB_USER:-douane}
       KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-douane2025}
       KC_HTTP_PORT: 8080
-      # Hostname dynamique via proxy (évite l'erreur iframe localhost ↔ IP)
+      # URL publique fixe — doit correspondre à l'URL du navigateur (évite CSP iframe admin)
+      KC_HOSTNAME_URL: ${KEYCLOAK_PUBLIC_URL:-http://localhost:8284}
+      KC_HOSTNAME_ADMIN_URL: ${KEYCLOAK_PUBLIC_URL:-http://localhost:8284}
       KC_HOSTNAME_STRICT: "false"
       KC_HOSTNAME_STRICT_HTTPS: "false"
       KC_HOSTNAME_STRICT_BACKCHANNEL: "false"
