@@ -1,5 +1,4 @@
 import { environment } from '../../../environments/environment';
-import { isPkceCryptoAvailable } from './pkce-crypto-polyfill';
 
 export interface KeycloakEnvironmentConfig {
   url: string;
@@ -10,7 +9,7 @@ export interface KeycloakEnvironmentConfig {
 
 export const PORTAL_ENTRY_SESSION_KEY = 'syrev_from_portal';
 
-/** PKCE S256 utilisable (HTTPS, localhost, ou HTTP+polyfill SHA-256). */
+/** Web Crypto utilisable (HTTPS, localhost — pas http://IP). */
 export function canUsePkce(): boolean {
   const env = environment as typeof environment & { keycloakUsePkce?: boolean };
   if (env.keycloakUsePkce === false) {
@@ -19,7 +18,10 @@ export function canUsePkce(): boolean {
   if (typeof window === 'undefined') {
     return false;
   }
-  return isPkceCryptoAvailable();
+  if (!window.isSecureContext) {
+    return false;
+  }
+  return typeof crypto !== 'undefined' && !!crypto.subtle;
 }
 
 /** URL du portail DGD (login utilisateur). */

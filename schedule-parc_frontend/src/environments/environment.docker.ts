@@ -1,6 +1,7 @@
 export const environment = {
   production: true,
-  /** HTTP recette — PKCE S256 via polyfill SHA-256 */
+  /** HTTP recette (192.168.x.x) — PKCE désactivé, comme env dev */
+  keycloakUsePkce: false,
   portalUrl: '__PORTAL_PUBLIC_URL__',
   syrevUrl: '__SYREV_FRONTEND_PUBLIC_URL__',
   apiUrl: '',
