@@ -82,10 +82,13 @@ docker compose --env-file "$ENV_FILE" up "${UP_FLAGS[@]}"
 
 echo
 echo "▶ Keycloak : HTTP recette (PKCE optionnel, SSL désactivé)"
-if ! "$ROOT/scripts/fix-keycloak-pkce.sh" "$ENV_FILE"; then
-  echo "✗ Échec configuration Keycloak — voir messages ci-dessus"
-  exit 1
-fi
+"$ROOT/scripts/fix-keycloak-pkce.sh" "$ENV_FILE" || {
+  echo "⚠ Correctif Keycloak échoué — relance manuelle : ./scripts/fix-keycloak-pkce.sh $ENV_FILE"
+}
+
+echo
+echo "▶ Redémarrage services dépendants de Keycloak"
+docker compose --env-file "$ENV_FILE" up -d portal-dgd syrev-backend syrev-frontend
 
 echo
 echo "▶ Recréation gateway (résolution DNS upstream à jour — important sur Ubuntu)"

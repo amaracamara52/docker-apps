@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Corrige Keycloak pour HTTP recette (192.168.x.x) :
-# - Supprime PKCE obligatoire en base PostgreSQL (fiable) + kcadm (secours)
+# - Arrête Keycloak, supprime PKCE en PostgreSQL, redémarre (évite réécriture cache)
 # - SSL/HTTPS non requis au niveau realm
 set -euo pipefail
 
@@ -29,56 +29,86 @@ DB_PORT="${DB_PORT:-5432}"
 DB_ADMIN_USER="${DB_ADMIN_USER:-postgres}"
 DB_ADMIN_PASSWORD="${DB_ADMIN_PASSWORD:-}"
 
-KEYCLOAK_CID="$(docker compose --env-file "$ENV_FILE" ps -q keycloak 2>/dev/null | head -1 || true)"
-if [[ -z "$KEYCLOAK_CID" ]]; then
-  echo "✗ Conteneur Keycloak absent"
-  exit 1
-fi
-
 echo "▶ Keycloak : configuration HTTP recette ($REALM)"
 
-ready=false
-for _ in $(seq 1 45); do
-  if docker exec "$KEYCLOAK_CID" sh -c "exec 3<>/dev/tcp/127.0.0.1/8080" 2>/dev/null; then
-    ready=true
-    break
-  fi
-  sleep 2
-done
-if [[ "$ready" != true ]]; then
-  echo "✗ Keycloak non prêt"
+if [[ -z "$DB_ADMIN_PASSWORD" ]]; then
+  echo "✗ DB_ADMIN_PASSWORD requis dans $ENV_FILE"
   exit 1
 fi
 
-failed=0
-
-echo "  → PostgreSQL : suppression PKCE obligatoire + sslRequired=none"
-if [[ -n "$DB_ADMIN_PASSWORD" ]]; then
-  if docker run --rm \
+psql_kc() {
+  docker run --rm \
     --add-host=host.docker.internal:host-gateway \
     -e PGPASSWORD="$DB_ADMIN_PASSWORD" \
     postgres:16-alpine \
-    psql -h "$DB_HOST_DOCKER" -p "$DB_PORT" -U "$DB_ADMIN_USER" -d "$KEYCLOAK_DB_NAME" -v ON_ERROR_STOP=1 <<SQL
-DELETE FROM client_attributes ca
-USING client c, realm r
-WHERE ca.client_id = c.id
-  AND c.client_id IN ('dgd-portal', 'syrev-app', 'syspay-frontend')
-  AND c.realm_id = r.id
-  AND r.name = '${REALM}'
-  AND ca.name = 'pkce.code.challenge.method';
+    psql -h "$DB_HOST_DOCKER" -p "$DB_PORT" -U "$DB_ADMIN_USER" -d "$KEYCLOAK_DB_NAME" -v ON_ERROR_STOP=1 "$@"
+}
+
+echo "  → Arrêt Keycloak (évite réécriture PKCE depuis le cache)"
+docker compose --env-file "$ENV_FILE" stop keycloak 2>/dev/null || true
+sleep 2
+
+echo "  → PostgreSQL : suppression PKCE + sslRequired=none"
+SQL_RESULT="$(psql_kc -t -A <<SQL
+WITH deleted AS (
+  DELETE FROM client_attributes ca
+  USING client c, realm r
+  WHERE ca.client_id = c.id
+    AND c.client_id IN ('dgd-portal', 'syrev-app', 'syspay-frontend')
+    AND c.realm_id = r.id
+    AND r.name = '${REALM}'
+    AND ca.name = 'pkce.code.challenge.method'
+  RETURNING c.client_id
+)
+SELECT count(*) FROM deleted;
 
 UPDATE realm SET ssl_required = 'none' WHERE name = '${REALM}';
 SQL
-  then
-    echo "  ✓ Base $KEYCLOAK_DB_NAME mise à jour"
-  else
-    echo "  ⚠ Échec SQL direct — tentative kcadm"
-    failed=1
-  fi
-else
-  echo "  ⚠ DB_ADMIN_PASSWORD absent — skip SQL direct"
-  failed=1
+)" || {
+  echo "✗ Échec SQL sur $KEYCLOAK_DB_NAME"
+  docker compose --env-file "$ENV_FILE" start keycloak 2>/dev/null || true
+  exit 1
+}
+
+DELETED_COUNT="$(echo "$SQL_RESULT" | head -1 | tr -d '[:space:]')"
+echo "  ✓ Attributs PKCE supprimés en base : ${DELETED_COUNT:-0} client(s)"
+
+REMAINING="$(psql_kc -t -A <<SQL
+SELECT count(*)
+FROM client_attributes ca
+JOIN client c ON ca.client_id = c.id
+JOIN realm r ON c.realm_id = r.id
+WHERE r.name = '${REALM}'
+  AND c.client_id IN ('dgd-portal', 'syrev-app', 'syspay-frontend')
+  AND ca.name = 'pkce.code.challenge.method';
+SQL
+)" || REMAINING="?"
+REMAINING="$(echo "$REMAINING" | tr -d '[:space:]')"
+if [[ "$REMAINING" != "0" ]]; then
+  echo "  ⚠ Encore $REMAINING attribut(s) PKCE en base — vérifiez KEYCLOAK_DB_NAME=$KEYCLOAK_DB_NAME"
 fi
+
+echo "  → Redémarrage Keycloak"
+docker compose --env-file "$ENV_FILE" up -d keycloak
+
+KEYCLOAK_CID=""
+for _ in $(seq 1 60); do
+  KEYCLOAK_CID="$(docker compose --env-file "$ENV_FILE" ps -q keycloak 2>/dev/null | head -1 || true)"
+  if [[ -n "$KEYCLOAK_CID" ]] && docker exec "$KEYCLOAK_CID" sh -c "exec 3<>/dev/tcp/127.0.0.1/8080" 2>/dev/null; then
+    if curl -sf --connect-timeout 3 "http://127.0.0.1:${GATEWAY_PORT}/realms/${REALM}" >/dev/null 2>&1 \
+      || curl -sf --connect-timeout 3 "http://127.0.0.1:8284/realms/${REALM}" >/dev/null 2>&1; then
+      break
+    fi
+  fi
+  sleep 3
+done
+
+if [[ -z "$KEYCLOAK_CID" ]]; then
+  echo "✗ Keycloak non redémarré"
+  exit 1
+fi
+
+sleep 5
 
 docker exec "$KEYCLOAK_CID" "$KCADM" config credentials \
   --server http://localhost:8080 \
@@ -86,71 +116,44 @@ docker exec "$KEYCLOAK_CID" "$KCADM" config credentials \
   --user "$ADMIN_USER" \
   --password "$ADMIN_PASSWORD" >/dev/null 2>&1 || true
 
-strip_pkce_attribute() {
-  python3 -c '
-import json, sys
-data = json.load(sys.stdin)
-attrs = data.get("attributes")
-if isinstance(attrs, dict):
-    attrs.pop("pkce.code.challenge.method", None)
-    if attrs:
-        data["attributes"] = attrs
-    else:
-        data.pop("attributes", None)
-json.dump(data, sys.stdout)
-'
-}
-
-echo "  → kcadm : vérification clients SPA"
+failed=0
+echo "  → Vérification clients SPA (sans PKCE)"
 for client_id in dgd-portal syrev-app syspay-frontend; do
-  uuid="$(docker exec "$KEYCLOAK_CID" "$KCADM" get clients -r "$REALM" \
-    -q "clientId=$client_id" --fields id --format csv --noquotes 2>/dev/null | tail -1 || true)"
-  if [[ -z "$uuid" || "$uuid" == "id" ]]; then
-    echo "  ⚠ $client_id introuvable"
-    continue
-  fi
-
-  pkce_before="$(docker exec "$KEYCLOAK_CID" "$KCADM" get "clients/$uuid" -r "$REALM" 2>/dev/null \
-    | python3 -c 'import json,sys; d=json.load(sys.stdin); print((d.get("attributes") or {}).get("pkce.code.challenge.method",""))' 2>/dev/null || true)"
-
-  if [[ -n "$pkce_before" ]]; then
-    if docker exec "$KEYCLOAK_CID" "$KCADM" get "clients/$uuid" -r "$REALM" 2>/dev/null \
-      | strip_pkce_attribute \
-      | docker exec -i "$KEYCLOAK_CID" "$KCADM" update "clients/$uuid" -r "$REALM" -f - 2>/dev/null; then
-      :
-    else
-      docker exec "$KEYCLOAK_CID" "$KCADM" update "clients/$uuid" -r "$REALM" \
-        -s 'attributes.pkce.code.challenge.method=' 2>/dev/null || true
+  pkce_val="$(docker exec "$KEYCLOAK_CID" "$KCADM" get clients -r "$REALM" \
+    -q "clientId=$client_id" --fields 'attributes.pkce.code.challenge.method' --format csv --noquotes 2>/dev/null \
+    | tail -1 || true)"
+  if [[ -n "$pkce_val" && "$pkce_val" != "attributes.pkce.code.challenge.method" && "$pkce_val" != '""' && "$pkce_val" != "" ]]; then
+    echo "  → $client_id : retrait PKCE via kcadm"
+    internal_id="$(docker exec "$KEYCLOAK_CID" "$KCADM" get clients -r "$REALM" \
+      -q "clientId=$client_id" --fields id --format csv --noquotes 2>/dev/null | tail -1 || true)"
+    if [[ -n "$internal_id" && "$internal_id" != "id" ]]; then
+      docker exec "$KEYCLOAK_CID" "$KCADM" update "clients/$internal_id" -r "$REALM" \
+        -s 'attributes.pkce.code.challenge.method=' >/dev/null 2>&1 || true
+      pkce_val="$(docker exec "$KEYCLOAK_CID" "$KCADM" get clients -r "$REALM" \
+        -q "clientId=$client_id" --fields 'attributes.pkce.code.challenge.method' --format csv --noquotes 2>/dev/null \
+        | tail -1 || true)"
     fi
   fi
-
-  pkce_after="$(docker exec "$KEYCLOAK_CID" "$KCADM" get "clients/$uuid" -r "$REALM" 2>/dev/null \
-    | python3 -c 'import json,sys; d=json.load(sys.stdin); print((d.get("attributes") or {}).get("pkce.code.challenge.method",""))' 2>/dev/null || true)"
-
-  if [[ -n "$pkce_after" ]]; then
-    echo "  ✗ $client_id : PKCE encore imposé ($pkce_after)"
+  if [[ -n "$pkce_val" && "$pkce_val" != "attributes.pkce.code.challenge.method" && "$pkce_val" != '""' && "$pkce_val" != "" ]]; then
+    echo "  ✗ $client_id : PKCE encore actif ($pkce_val)"
     failed=1
   else
     echo "  ✓ $client_id : PKCE optionnel"
   fi
 done
 
-docker exec "$KEYCLOAK_CID" "$KCADM" update "realms/$REALM" -s sslRequired=none 2>/dev/null || true
-
-echo "  → Test authorization avec PKCE S256"
 encoded_redirect="$(python3 -c "import urllib.parse; print(urllib.parse.quote('${REDIRECT_URI}', safe=''))")"
-# Simule une requête avec code_challenge (comme le frontend avec polyfill)
-verifier="test-verifier-012345678901234567890123456789"
-challenge="$(python3 -c "
-import hashlib, base64, sys
-v = b'${verifier}'
-d = hashlib.sha256(v).digest()
-print(base64.urlsafe_b64encode(d).decode().rstrip('='))
-")"
-auth_url="http://127.0.0.1:${GATEWAY_PORT}/realms/${REALM}/protocol/openid-connect/auth?client_id=dgd-portal&redirect_uri=${encoded_redirect}&response_type=code&scope=openid&state=test&code_challenge=${challenge}&code_challenge_method=S256"
-auth_code="$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 5 "$auth_url" 2>/dev/null || echo "000")"
+auth_url="http://127.0.0.1:${GATEWAY_PORT}/realms/${REALM}/protocol/openid-connect/auth?client_id=dgd-portal&redirect_uri=${encoded_redirect}&response_type=code&scope=openid&state=test"
+auth_code="$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 8 "$auth_url" 2>/dev/null || echo "000")"
+location="$(curl -s -o /dev/null -w '%{redirect_url}' --connect-timeout 8 "$auth_url" 2>/dev/null || true)"
+
 if [[ "$auth_code" == "200" || "$auth_code" == "302" ]]; then
-  echo "  ✓ Auth endpoint OK avec PKCE (HTTP $auth_code)"
+  if echo "$location" | grep -q 'error=invalid_request'; then
+    echo "  ✗ Auth sans PKCE → invalid_request (PKCE toujours imposé côté serveur)"
+    failed=1
+  else
+    echo "  ✓ Auth sans PKCE OK (HTTP $auth_code)"
+  fi
 else
   echo "  ✗ Auth endpoint HTTP $auth_code"
   failed=1
@@ -158,8 +161,11 @@ fi
 
 if [[ "$failed" -ne 0 ]]; then
   echo
-  echo "✗ Correctif incomplet"
+  echo "✗ Correctif incomplet — dernier recours (réimport realm) :"
+  echo "  docker compose --env-file $ENV_FILE stop keycloak"
+  echo "  psql -d $KEYCLOAK_DB_NAME -c \"DELETE FROM realm WHERE name='${REALM}';\""
+  echo "  docker compose --env-file $ENV_FILE up -d keycloak"
   exit 1
 fi
 
-echo "✓ Keycloak prêt pour http://${DB_HOST_DOCKER}:${GATEWAY_PORT}"
+echo "✓ Keycloak prêt pour HTTP — ${PORTAL_PUBLIC_URL:-http://${DB_HOST_DOCKER}:${GATEWAY_PORT}}"
