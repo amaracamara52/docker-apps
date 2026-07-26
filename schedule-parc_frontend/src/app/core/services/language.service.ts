@@ -5,7 +5,7 @@ import { CookieService } from 'ngx-cookie-service';
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
 
-  public languages: string[] = ['en', 'es', 'de', 'it', 'ru'];
+  public languages: string[] = ['fr', 'en', 'es', 'de', 'it', 'ru'];
 
   constructor(public translate: TranslateService, private cookieService: CookieService) {
 
@@ -13,14 +13,15 @@ export class LanguageService {
     /***
      * cookie Language Get
     */
-    this.translate.addLangs(this.languages);
+    translate.addLangs(this.languages);
     if (this.cookieService.check('lang')) {
       browserLang = this.cookieService.get('lang');
     }
     else {
       browserLang = translate.getBrowserLang();
     }
-    translate.use(browserLang.match(/en|es|de|it|ru/) ? browserLang : 'en');
+    translate.setDefaultLang('fr');
+    translate.use(browserLang.match(/fr|en|es|de|it|ru/) ? browserLang : 'fr');
   }
 
   /***

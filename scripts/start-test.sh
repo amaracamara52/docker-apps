@@ -124,6 +124,15 @@ for _ in $(seq 1 30); do
   sleep 2
 done
 
+echo "▶ Vérification i18n SYREV (/syrev/assets/i18n/fr.json)..."
+I18N_OK=false
+i18n_body="$(curl -s --connect-timeout 5 "http://127.0.0.1:${GATEWAY_PORT}/syrev/assets/i18n/fr.json" 2>/dev/null || true)"
+if [[ "$i18n_body" == \{* ]]; then
+  I18N_OK=true
+else
+  echo "  ⚠ i18n renvoie du HTML ou est absent — rebuild syrev-frontend + recreate gateway"
+fi
+
 echo "▶ Attente disponibilité portail..."
 READY=false
 ASSETS_OK=false
@@ -154,6 +163,9 @@ if [[ "$READY" == true ]]; then
   if [[ "$ASSETS_OK" != true ]]; then
     echo "⚠ Bundles JS — relancez : ./scripts/start-test.sh --replace"
     echo "  Puis hard refresh navigateur (Ctrl+Shift+R)"
+  fi
+  if [[ "$I18N_OK" != true ]]; then
+    echo "⚠ i18n SYREV — docker compose --env-file $ENV_FILE up -d --force-recreate gateway syrev-frontend"
   fi
 else
   echo "⚠ Stack démarrée mais le portail répond HTTP $code (502 ?)"

@@ -22,8 +22,8 @@ import { keycloakInterceptorProviders } from './core/interceptors/keycloak-auth.
 import { httpRetryInterceptorProviders } from './core/interceptors/http-retry.interceptor';
 
 // Language
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
+import { createSyrevTranslateLoader } from './core/i18n/syrev-translate.loader';
 
 // Store
 import { rootReducer } from './store';
@@ -33,25 +33,24 @@ import { EffectsModule } from '@ngrx/effects';
 import { AuthenticationEffects } from './store/Authentication/authentication.effects';
 import { DouanePaymentModule } from './douane-payment/douane-payment.module';
 import { registerLocaleData } from '@angular/common';
-import localeFr from '@angular/common/locales/fr'; 
-export function createTranslateLoader(http: HttpClient): any {
-  return new TranslateHttpLoader(http, 'assets/i18n/', '.json');
-}
+import localeFr from '@angular/common/locales/fr';
 
 if (environment.defaultauth === 'firebase') {
   initFirebaseBackend(environment.firebaseConfig);
 } else {
   FakeBackendInterceptor;
 }
+
 registerLocaleData(localeFr, 'fr-GN');
+
 @NgModule({ declarations: [
         AppComponent
     ],
     bootstrap: [AppComponent], imports: [TranslateModule.forRoot({
-            defaultLanguage: 'en',
+            defaultLanguage: 'fr',
             loader: {
                 provide: TranslateLoader,
-                useFactory: (createTranslateLoader),
+                useFactory: createSyrevTranslateLoader,
                 deps: [HttpClient]
             }
         }),
