@@ -101,7 +101,7 @@ export class KeycloakAuthService {
             return throwError(() => err);
           }),
           catchError((err) => {
-            if (err?.status === 404 || err?.status === 0) {
+            if (err?.status === 404 || err?.status === 0 || (err?.status ?? 0) >= 502) {
               return of(this.buildUserFromKeycloakToken());
             }
             return throwError(() => err);

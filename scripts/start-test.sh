@@ -101,6 +101,20 @@ echo
 echo "▶ Recréation gateway (résolution DNS upstream à jour — important sur Ubuntu)"
 docker compose --env-file "$ENV_FILE" up -d --force-recreate --no-deps gateway
 
+echo "▶ Attente backend SYREV (/actuator/health)..."
+BACKEND_OK=false
+for _ in $(seq 1 60); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 5 "http://127.0.0.1:${GATEWAY_PORT}/actuator/health" 2>/dev/null || echo "000")
+  if [[ "$code" == "200" ]]; then
+    BACKEND_OK=true
+    break
+  fi
+  sleep 3
+done
+if [[ "$BACKEND_OK" != true ]]; then
+  echo "  ⚠ Backend SYREV indisponible (HTTP $code) — voir : docker compose --env-file $ENV_FILE logs syrev-backend"
+fi
+
 echo "▶ Attente SYREV frontend..."
 for _ in $(seq 1 30); do
   code=$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 3 "http://127.0.0.1:${GATEWAY_PORT}/syrev/" 2>/dev/null || echo "000")
@@ -134,6 +148,9 @@ done
 echo
 if [[ "$READY" == true ]]; then
   echo "✅ Stack TEST démarrée ($PROJECT)"
+  if [[ "$BACKEND_OK" != true ]]; then
+    echo "⚠ API SYREV en 502 — ./scripts/diagnose-test.sh $ENV_FILE"
+  fi
   if [[ "$ASSETS_OK" != true ]]; then
     echo "⚠ Bundles JS — relancez : ./scripts/start-test.sh --replace"
     echo "  Puis hard refresh navigateur (Ctrl+Shift+R)"

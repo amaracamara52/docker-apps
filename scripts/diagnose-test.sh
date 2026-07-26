@@ -40,8 +40,9 @@ echo
 
 if docker ps --format '{{.Names}}' | grep -q "^${GW}$"; then
   echo "▶ 4. Upstream depuis le gateway"
-  docker exec "$GW" wget -qO- -S --timeout=5 http://portal-dgd/ 2>&1 | head -3 || echo "   ✗ portal-dgd inaccessible depuis gateway"
-  docker exec "$GW" wget -qO- -S --timeout=5 http://syrev-frontend/ 2>&1 | head -3 || echo "   ✗ syrev-frontend inaccessible (build en cours ou conteneur arrêté)"
+  docker exec "$GW" wget -qO- -S --timeout=5 http://portal_dgd/ 2>&1 | head -3 || docker exec "$GW" wget -qO- -S --timeout=5 http://portal-dgd/ 2>&1 | head -3 || echo "   ✗ portal-dgd inaccessible depuis gateway"
+  docker exec "$GW" wget -qO- -S --timeout=5 http://syrev_frontend/ 2>&1 | head -3 || docker exec "$GW" wget -qO- -S --timeout=5 http://syrev-frontend/ 2>&1 | head -3 || echo "   ✗ syrev-frontend inaccessible"
+  docker exec "$GW" wget -qO- -S --timeout=5 http://syrev_backend/actuator/health 2>&1 | head -5 || docker exec "$GW" wget -qO- -S --timeout=5 http://syrev-backend:8091/actuator/health 2>&1 | head -5 || echo "   ✗ syrev-backend inaccessible (502 API)"
   echo
   echo "▶ 5. Dernières erreurs nginx"
   docker logs "$GW" 2>&1 | grep -E 'error|502|upstream' | tail -8 || echo "   (aucune erreur récente)"
@@ -60,7 +61,13 @@ fi
 echo
 
 echo "▶ 7. Backend SYREV (si crash → APIs en 502)"
-docker logs "${PROJECT}-syrev-backend-1" 2>&1 | grep -E 'FATAL|ERROR|Started|database' | tail -6 || true
+BACK="${PROJECT}-syrev-backend-1"
+if docker ps --format '{{.Names}}' | grep -q "^${BACK}$"; then
+  docker inspect "$BACK" --format '   État: {{.State.Status}} | Health: {{if .State.Health}}{{.State.Health.Status}}{{else}}n/a{{end}} | Restarts: {{.RestartCount}}' 2>/dev/null || true
+  docker logs "$BACK" 2>&1 | grep -E 'FATAL|ERROR|Started ScheduleParc|Started schedule|Application run failed|Connection refused|password authentication|OutOfMemory|Killed' | tail -10 || true
+else
+  echo "   ✗ Conteneur ${BACK} absent — docker compose up -d syrev-backend"
+fi
 echo
 
 KC="${PROJECT}-keycloak-1"

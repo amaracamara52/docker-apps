@@ -29,7 +29,7 @@ services:
       portal-dgd:
         condition: service_healthy
       syrev-backend:
-        condition: service_started
+        condition: service_healthy
       syrev-frontend:
         condition: service_healthy
     restart: unless-stopped
@@ -135,6 +135,12 @@ services:
         limits:
           cpus: "${BACKEND_CPU_LIMIT:-2}"
           memory: ${BACKEND_MEMORY_LIMIT:-1g}
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8091/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 120s
 
   portal-dgd:
     build:
