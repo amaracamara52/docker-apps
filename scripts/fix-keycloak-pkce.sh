@@ -162,6 +162,54 @@ verify_ssl_disabled_kcadm() {
   return "$failed"
 }
 
+verify_roles_scope_kcadm() {
+  local failed=0 client_id internal_id roles_scope_id scope_name assigned
+  [[ -z "${KEYCLOAK_CID:-}" ]] && return 1
+
+  roles_scope_id="$(docker exec "$KEYCLOAK_CID" "$KCADM" get client-scopes -r "$REALM" \
+    -q 'name=roles' --fields id --format csv --noquotes 2>/dev/null | tail -1 || true)"
+
+  if [[ -z "$roles_scope_id" || "$roles_scope_id" == "id" ]]; then
+    echo "  ✗ Client scope 'roles' introuvable dans le realm $REALM"
+    echo "    → Relancez : ./scripts/fix-keycloak-pkce.sh --reset-realm $ENV_FILE"
+    return 1
+  fi
+
+  echo "  → Vérification client scope 'roles' (default) sur clients SPA"
+  for client_id in "${SPA_CLIENTS[@]}"; do
+    internal_id="$(docker exec "$KEYCLOAK_CID" "$KCADM" get clients -r "$REALM" \
+      -q "clientId=$client_id" --fields id --format csv --noquotes 2>/dev/null | tail -1 || true)"
+    if [[ -z "$internal_id" || "$internal_id" == "id" ]]; then
+      echo "  ✗ $client_id : client introuvable"
+      failed=1
+      continue
+    fi
+
+    assigned="$(docker exec "$KEYCLOAK_CID" "$KCADM" get "clients/$internal_id/default-client-scopes" -r "$REALM" \
+      --fields name --format csv --noquotes 2>/dev/null | tail -n +2 | tr -d '\r' || true)"
+    if echo "$assigned" | grep -qx 'roles'; then
+      echo "  ✓ $client_id : scope roles (default)"
+      continue
+    fi
+
+    if docker exec "$KEYCLOAK_CID" "$KCADM" create "clients/$internal_id/default-client-scopes/$roles_scope_id" \
+      -r "$REALM" >/dev/null 2>&1; then
+      echo "  ✓ $client_id : scope roles assigné (default)"
+      continue
+    fi
+
+    assigned="$(docker exec "$KEYCLOAK_CID" "$KCADM" get "clients/$internal_id/default-client-scopes" -r "$REALM" \
+      --fields name --format csv --noquotes 2>/dev/null | tail -n +2 | tr -d '\r' || true)"
+    if echo "$assigned" | grep -qx 'roles'; then
+      echo "  ✓ $client_id : scope roles (default)"
+    else
+      echo "  ✗ $client_id : scope roles absent (default/optional)"
+      failed=1
+    fi
+  done
+  return "$failed"
+}
+
 verify_clients_kcadm() {
   local failed=0 client_id pkce_val internal_id
   [[ -z "${KEYCLOAK_CID:-}" ]] && return 1
@@ -174,19 +222,17 @@ verify_clients_kcadm() {
 
   echo "  → Vérification clients SPA (PKCE $PKCE_METHOD)"
   for client_id in "${SPA_CLIENTS[@]}"; do
+    internal_id="$(docker exec "$KEYCLOAK_CID" "$KCADM" get clients -r "$REALM" \
+      -q "clientId=$client_id" --fields id --format csv --noquotes 2>/dev/null | tail -1 || true)"
     pkce_val="$(docker exec "$KEYCLOAK_CID" "$KCADM" get clients -r "$REALM" \
       -q "clientId=$client_id" --fields 'attributes.pkce.code.challenge.method' --format csv --noquotes 2>/dev/null \
       | tail -1 || true)"
-    if [[ "$pkce_val" != "$PKCE_METHOD" ]]; then
-      internal_id="$(docker exec "$KEYCLOAK_CID" "$KCADM" get clients -r "$REALM" \
-        -q "clientId=$client_id" --fields id --format csv --noquotes 2>/dev/null | tail -1 || true)"
-      if [[ -n "$internal_id" && "$internal_id" != "id" ]]; then
-        docker exec "$KEYCLOAK_CID" "$KCADM" update "clients/$internal_id" -r "$REALM" \
-          -s "attributes.pkce.code.challenge.method=${PKCE_METHOD}" >/dev/null 2>&1 || true
-        pkce_val="$(docker exec "$KEYCLOAK_CID" "$KCADM" get clients -r "$REALM" \
-          -q "clientId=$client_id" --fields 'attributes.pkce.code.challenge.method' --format csv --noquotes 2>/dev/null \
-          | tail -1 || true)"
-      fi
+    if [[ "$pkce_val" != "$PKCE_METHOD" && -n "$internal_id" && "$internal_id" != "id" ]]; then
+      docker exec "$KEYCLOAK_CID" "$KCADM" update "clients/$internal_id" -r "$REALM" \
+        -s "attributes.pkce.code.challenge.method=${PKCE_METHOD}" >/dev/null 2>&1 || true
+      pkce_val="$(docker exec "$KEYCLOAK_CID" "$KCADM" get clients -r "$REALM" \
+        -q "clientId=$client_id" --fields 'attributes.pkce.code.challenge.method' --format csv --noquotes 2>/dev/null \
+        | tail -1 || true)"
     fi
     if [[ "$pkce_val" == "$PKCE_METHOD" ]]; then
       echo "  ✓ $client_id : PKCE $PKCE_METHOD"
@@ -226,6 +272,7 @@ KEYCLOAK_CID="$(docker compose --env-file "$ENV_FILE" ps -q keycloak 2>/dev/null
 failed=0
 verify_ssl_disabled_kcadm || failed=1
 verify_clients_kcadm || failed=1
+verify_roles_scope_kcadm || failed=1
 
 if verify_auth_s256_pkce; then
   echo "  ✓ Auth PKCE S256 OK"
@@ -245,6 +292,7 @@ if [[ "$failed" -ne 0 && "$RESET_REALM" == false ]]; then
   failed=0
   verify_ssl_disabled_kcadm || failed=1
   verify_clients_kcadm || failed=1
+  verify_roles_scope_kcadm || failed=1
   verify_auth_s256_pkce && echo "  ✓ Auth PKCE S256 OK (après réimport)" || failed=1
 fi
 
