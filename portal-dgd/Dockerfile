@@ -13,6 +13,9 @@ RUN sed -i "s|__KEYCLOAK_PUBLIC_URL__|${KEYCLOAK_PUBLIC_URL}|g" src/environments
     sed -i "s|__PORTAL_PUBLIC_URL__|${PORTAL_PUBLIC_URL}|g" src/environments/environment.docker.ts && \
     sed -i "s|__SYREV_FRONTEND_PUBLIC_URL__|${SYREV_FRONTEND_PUBLIC_URL}|g" src/environments/environment.docker.ts
 
+ARG BUILD_ID=dev
+RUN sed -i "s|__BUILD_ID__|${BUILD_ID}|g" src/index.html
+
 RUN npm run build -- --configuration=docker
 
 FROM nginx:1.27-alpine

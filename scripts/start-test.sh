@@ -76,6 +76,9 @@ fi
 UP_FLAGS=(-d --build)
 if [[ "$REPLACE" == true ]]; then
   UP_FLAGS+=(--force-recreate)
+  export BUILD_ID="$(date +%s)"
+  echo "▶ Rebuild frontends (--no-cache) BUILD_ID=$BUILD_ID"
+  docker compose --env-file "$ENV_FILE" build --no-cache portal-dgd syrev-frontend
 fi
 
 docker compose --env-file "$ENV_FILE" up "${UP_FLAGS[@]}"
@@ -109,10 +112,20 @@ done
 
 echo "▶ Attente disponibilité portail..."
 READY=false
+ASSETS_OK=false
 for _ in $(seq 1 45); do
   code=$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 3 "http://127.0.0.1:${GATEWAY_PORT}/" 2>/dev/null || echo "000")
   if [[ "$code" == "200" ]]; then
     READY=true
+    main_js="$(curl -s "http://127.0.0.1:${GATEWAY_PORT}/" 2>/dev/null | grep -oE 'main-[A-Z0-9]+\.js' | head -1 || true)"
+    if [[ -n "$main_js" ]]; then
+      mime="$(curl -sI "http://127.0.0.1:${GATEWAY_PORT}/${main_js}" 2>/dev/null | grep -i '^content-type:' | head -1 || true)"
+      if echo "$mime" | grep -qi 'javascript'; then
+        ASSETS_OK=true
+      else
+        echo "  ⚠ ${main_js} → ${mime:-Content-Type manquant} (attendu: application/javascript)"
+      fi
+    fi
     break
   fi
   sleep 2
@@ -121,6 +134,10 @@ done
 echo
 if [[ "$READY" == true ]]; then
   echo "✅ Stack TEST démarrée ($PROJECT)"
+  if [[ "$ASSETS_OK" != true ]]; then
+    echo "⚠ Bundles JS — relancez : ./scripts/start-test.sh --replace"
+    echo "  Puis hard refresh navigateur (Ctrl+Shift+R)"
+  fi
 else
   echo "⚠ Stack démarrée mais le portail répond HTTP $code (502 ?)"
   echo "  Lancez le diagnostic : ./scripts/diagnose-test.sh"

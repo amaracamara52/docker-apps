@@ -141,6 +141,7 @@ services:
       context: ./portal-dgd
       dockerfile: Dockerfile
       args:
+        BUILD_ID: ${BUILD_ID:-dev}
         KEYCLOAK_PUBLIC_URL: ${KEYCLOAK_PUBLIC_URL:-http://192.168.4.143:8284}
         PORTAL_PUBLIC_URL: ${PORTAL_PUBLIC_URL:-http://192.168.4.143:8284}
         SYREV_FRONTEND_PUBLIC_URL: ${SYREV_FRONTEND_PUBLIC_URL:-http://192.168.4.143:8284/syrev/}
@@ -164,6 +165,7 @@ services:
       context: ./schedule-parc_frontend
       dockerfile: Dockerfile
       args:
+        BUILD_ID: ${BUILD_ID:-dev}
         KEYCLOAK_PUBLIC_URL: ${KEYCLOAK_PUBLIC_URL:-http://192.168.4.143:8284}
         PORTAL_PUBLIC_URL: ${PORTAL_PUBLIC_URL:-http://192.168.4.143:8284}
         SYREV_FRONTEND_PUBLIC_URL: ${SYREV_FRONTEND_PUBLIC_URL:-http://192.168.4.143:8284/syrev/}

@@ -6,22 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <script>
-    (function () {
-      var reloadKey = 'portal-dgd-stale-chunk-reload';
-      window.addEventListener('error', function (event) {
-        var target = event.target;
-        if (!target || target.tagName !== 'SCRIPT') return;
-        var src = target.src || '';
-        if (!/\.js(?:\?|$)/.test(src)) return;
-        if (sessionStorage.getItem(reloadKey)) return;
-        sessionStorage.setItem(reloadKey, '1');
-        var url = new URL(window.location.href);
-        url.searchParams.set('_cb', String(Date.now()));
-        window.location.replace(url.toString());
-      }, true);
-    })();
-  </script>
+  <meta name="build-id" content="__BUILD_ID__">
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Portail unifié Direction Générale des Douanes — Guinée">

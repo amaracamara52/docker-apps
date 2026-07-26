@@ -15,6 +15,9 @@ RUN sed -i "s|__KEYCLOAK_PUBLIC_URL__|${KEYCLOAK_PUBLIC_URL}|g" src/environments
     sed -i "s|__SYREV_FRONTEND_PUBLIC_URL__|${SYREV_FRONTEND_PUBLIC_URL}|g" src/environments/environment.docker.ts && \
     sed -i "s|__SYREV_BACKEND_PUBLIC_URL__|${SYREV_BACKEND_PUBLIC_URL}|g" src/environments/environment.docker.ts
 
+ARG BUILD_ID=dev
+RUN sed -i "s|__BUILD_ID__|${BUILD_ID}|g" src/index.html
+
 RUN npm run build -- --configuration=docker --base-href /syrev/
 
 FROM nginx:1.27-alpine
