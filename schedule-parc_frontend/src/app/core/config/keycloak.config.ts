@@ -111,25 +111,28 @@ export function getKeycloakPostLogoutRedirectUri(): string {
 export function getKeycloakInitOptions(): KeycloakInitOptions {
   const origin = getSyrevOrigin();
   const pkceMethod = getPkceMethod();
+  const fromPortal = sessionStorage.getItem(PORTAL_ENTRY_SESSION_KEY) === 'true';
+  /** login-required : SSO fiable après passage portail (HTTP / cookies 3rd-party) */
+  const onLoad: KeycloakInitOptions['onLoad'] = fromPortal ? 'login-required' : 'check-sso';
 
-  if (pkceMethod === 'S256') {
-    return {
-      onLoad: 'check-sso',
-      silentCheckSsoRedirectUri: `${origin}/assets/silent-check-sso.html`,
-      pkceMethod: 'S256',
-      checkLoginIframe: false,
-      redirectUri: origin,
-      enableLogging: !environment.production,
-    };
-  }
-
-  return {
-    onLoad: 'check-sso',
-    pkceMethod: false,
+  const options: KeycloakInitOptions = {
+    onLoad,
     checkLoginIframe: false,
     redirectUri: origin,
+    scope: 'openid profile email roles',
     enableLogging: !environment.production,
   };
+
+  if (pkceMethod === 'S256') {
+    options.pkceMethod = 'S256';
+    if (onLoad === 'check-sso') {
+      options.silentCheckSsoRedirectUri = `${origin}/assets/silent-check-sso.html`;
+    }
+  } else {
+    options.pkceMethod = false;
+  }
+
+  return options;
 }
 
 export function isOAuthCallbackUrl(): boolean {

@@ -1,5 +1,6 @@
 import { KeycloakService } from 'keycloak-angular';
 import {
+  capturePortalEntryFromUrl,
   clearStaleKeycloakStorage,
   getKeycloakConfig,
   getKeycloakInitOptions,
@@ -8,6 +9,7 @@ import {
 
 export function initializeKeycloak(keycloak: KeycloakService) {
   return () => {
+    capturePortalEntryFromUrl();
     clearStaleKeycloakStorage();
     logKeycloakConfig();
 

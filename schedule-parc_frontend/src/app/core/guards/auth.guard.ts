@@ -28,6 +28,10 @@ export class AuthGuard {
         if (err?.status === 403) {
           return of(this.router.createUrlTree(['/auth/unauthorized']));
         }
+        // Backend lent ou indisponible — accès avec profil JWT Keycloak
+        if (err?.status === 0 || (err?.status ?? 0) >= 502) {
+          return of(true);
+        }
         redirectToPortal();
         return of(false);
       })

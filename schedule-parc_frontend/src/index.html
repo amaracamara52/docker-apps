@@ -7,6 +7,17 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
+  <!-- Marquer l'entrée via portail AVANT init Keycloak (évite perte du flag au redirect SSO) -->
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('from') === 'portal') {
+          sessionStorage.setItem('syrev_from_portal', 'true');
+        }
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
   <!-- Nettoyage cache Keycloak obsolète (schedule-parc) avant Angular -->
   <script>
     (function () {
