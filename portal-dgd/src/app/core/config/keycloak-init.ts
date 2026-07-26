@@ -33,15 +33,14 @@ export function getPortalOrigin(): string {
 }
 
 export function getPortalKeycloakInitOptions(): KeycloakInitOptions {
-  const origin = getPortalOrigin();
   const pkceMethod = getPkceMethod();
 
   if (pkceMethod === 'S256') {
     return {
       onLoad: 'login-required',
-      silentCheckSsoRedirectUri: `${origin}/assets/silent-check-sso.html`,
       pkceMethod: 'S256',
       checkLoginIframe: false,
+      scope: 'openid profile email roles',
     };
   }
 
@@ -49,5 +48,6 @@ export function getPortalKeycloakInitOptions(): KeycloakInitOptions {
     onLoad: 'login-required',
     pkceMethod: false,
     checkLoginIframe: false,
+    scope: 'openid profile email roles',
   };
 }

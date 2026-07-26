@@ -13,9 +13,18 @@ import { RoleBadgeComponent } from '../../shared/components/role-badge/role-badg
 export class DashboardComponent {
   readonly auth = inject(AuthService);
 
-  readonly accessibleApps = computed(() => this.auth.getAccessibleApplications());
-  readonly lockedApps = computed(() => this.auth.getLockedApplications());
-  readonly roleLabels = computed(() => this.auth.getRoleLabels());
+  readonly accessibleApps = computed(() => {
+    this.auth.authVersion();
+    return this.auth.getAccessibleApplications();
+  });
+  readonly lockedApps = computed(() => {
+    this.auth.authVersion();
+    return this.auth.getLockedApplications();
+  });
+  readonly roleLabels = computed(() => {
+    this.auth.authVersion();
+    return this.auth.getRoleLabels();
+  });
 
   readonly metierApps = computed(() =>
     this.accessibleApps().filter((a) => a.category === 'metier')

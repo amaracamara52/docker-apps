@@ -194,6 +194,11 @@ verify_clients_kcadm() {
       echo "  ✗ $client_id : PKCE=$pkce_val (attendu $PKCE_METHOD)"
       failed=1
     fi
+
+    if [[ -n "$internal_id" && "$internal_id" != "id" ]]; then
+      docker exec "$KEYCLOAK_CID" "$KCADM" update "clients/$internal_id" -r "$REALM" \
+        -s 'attributes.client.use.lightweight.access.token.enabled=false' >/dev/null 2>&1 || true
+    fi
   done
   return "$failed"
 }

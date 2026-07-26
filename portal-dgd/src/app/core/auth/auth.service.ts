@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import Keycloak from 'keycloak-js';
 import { environment } from '../../../environments/environment';
 import { PORTAL_APPLICATIONS } from '../config/applications.config';
@@ -12,17 +12,70 @@ import {
 export class AuthService {
   private readonly keycloak = inject(Keycloak);
 
+  /** Incrémenté à chaque login / refresh token — réactivité UI (rôles, apps). */
+  readonly authVersion = signal(0);
+
+  constructor() {
+    this.bindKeycloakEvents();
+  }
+
+  private bindKeycloakEvents(): void {
+    const bump = () => this.authVersion.update((n) => n + 1);
+    this.keycloak.onAuthSuccess = () => {
+      this.logTokenRoles('onAuthSuccess');
+      bump();
+    };
+    this.keycloak.onAuthRefreshSuccess = () => {
+      this.logTokenRoles('onAuthRefreshSuccess');
+      bump();
+    };
+    this.keycloak.onAuthLogout = () => bump();
+    this.keycloak.onAuthError = () => bump();
+  }
+
+  /** À appeler après init Keycloak si les rôles sont absents du JWT. */
+  async ensureRolesLoaded(): Promise<void> {
+    if (!this.keycloak.authenticated) {
+      return;
+    }
+
+    if (this.getRawRealmRoles().length > 0) {
+      this.authVersion.update((n) => n + 1);
+      return;
+    }
+
+    try {
+      await this.keycloak.updateToken(5);
+    } catch {
+      /* token encore valide */
+    }
+
+    if (this.getRawRealmRoles().length === 0 && !environment.production) {
+      console.warn(
+        '[Portail DGD] Aucun rôle realm dans le token JWT.',
+        'Vérifiez dans Keycloak : client dgd-portal → scope "roles" actif,',
+        '"Always use lightweight access token" = OFF, rôles assignés à l’utilisateur.',
+        this.getTokenDebugInfo()
+      );
+    }
+
+    this.authVersion.update((n) => n + 1);
+  }
+
   isAuthenticated(): boolean {
+    this.authVersion();
     return !!this.keycloak.authenticated;
   }
 
   getUsername(): string {
+    this.authVersion();
     return (
       (this.keycloak.tokenParsed?.['preferred_username'] as string) ?? 'Utilisateur'
     );
   }
 
   getFullName(): string {
+    this.authVersion();
     const t = this.keycloak.tokenParsed;
     if (!t) return this.getUsername();
     const first = (t['given_name'] as string) ?? '';
@@ -31,30 +84,45 @@ export class AuthService {
   }
 
   getEmail(): string {
+    this.authVersion();
     return (this.keycloak.tokenParsed?.['email'] as string) ?? '';
   }
 
   getRealmRoles(): string[] {
+    this.authVersion();
     return this.getRawRealmRoles().filter((r) => !SYSTEM_ROLES.has(r));
   }
 
   getRawRealmRoles(): string[] {
-    return (
+    const fromRealmAccess =
       (this.keycloak.tokenParsed?.['realm_access'] as { roles?: string[] })
-        ?.roles ?? []
-    );
+        ?.roles ?? [];
+
+    if (fromRealmAccess.length > 0) {
+      return fromRealmAccess;
+    }
+
+    // Fallback : claim plat "roles" (certains mappers Keycloak)
+    const flatRoles = this.keycloak.tokenParsed?.['roles'];
+    if (Array.isArray(flatRoles)) {
+      return flatRoles.filter((r): r is string => typeof r === 'string');
+    }
+
+    return [];
   }
 
   getRoleLabels(): string[] {
+    this.authVersion();
     return this.getRealmRoles().map((r) => ROLE_LABELS[r] ?? r);
   }
 
   hasRole(role: string): boolean {
-    return this.keycloak.hasRealmRole(role);
+    this.authVersion();
+    return this.getRawRealmRoles().includes(role) || this.keycloak.hasRealmRole(role);
   }
 
   hasAnyRole(...roles: string[]): boolean {
-    return roles.some((r) => this.keycloak.hasRealmRole(r));
+    return roles.some((r) => this.hasRole(r));
   }
 
   canAccessApplication(app: PortalApplication): boolean {
@@ -63,10 +131,12 @@ export class AuthService {
   }
 
   getAccessibleApplications(): PortalApplication[] {
+    this.authVersion();
     return PORTAL_APPLICATIONS.filter((a) => this.canAccessApplication(a));
   }
 
   getLockedApplications(): PortalApplication[] {
+    this.authVersion();
     return PORTAL_APPLICATIONS.filter((a) => !this.canAccessApplication(a));
   }
 
@@ -86,7 +156,6 @@ export class AuthService {
     return this.keycloak.logout({ redirectUri });
   }
 
-  /** Ouvre une application métier — URL basée sur l'origine courante (host + port gateway). */
   launchApplication(app: PortalApplication): void {
     if (!this.canAccessApplication(app)) return;
 
@@ -121,5 +190,24 @@ export class AuthService {
 
   getToken(): string | undefined {
     return this.keycloak.token;
+  }
+
+  getTokenDebugInfo(): Record<string, unknown> {
+    const parsed = this.keycloak.tokenParsed ?? {};
+    return {
+      sub: parsed['sub'],
+      azp: parsed['azp'],
+      scope: parsed['scope'],
+      realm_access: parsed['realm_access'],
+      roles: parsed['roles'],
+      rawRealmRoles: this.getRawRealmRoles(),
+    };
+  }
+
+  private logTokenRoles(event: string): void {
+    if (environment.production) {
+      return;
+    }
+    console.info(`[Portail DGD] ${event}`, this.getTokenDebugInfo());
   }
 }
