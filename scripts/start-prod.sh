@@ -29,6 +29,8 @@ set -a
 source "$ENV_FILE"
 set +a
 
+"$ROOT/scripts/init-prod.sh" "$ENV_FILE"
+
 GATEWAY_PORT="${GATEWAY_PORT:-8283}"
 GATEWAY_PORT_EXTERNAL="${GATEWAY_PORT_EXTERNAL:-9084}"
 
@@ -38,6 +40,24 @@ echo "   Internet     : http://${PUBLIC_HOST_EXTERNAL:-41.77.184.36}:${GATEWAY_P
 echo "   PostgreSQL   : ${DB_HOST:-192.168.4.143}:${DB_PORT:-5432}"
 
 docker compose --env-file "$ENV_FILE" up -d --build
+
+echo
+echo "▶ Attente syrev-backend (/actuator/health)..."
+BACKEND_OK=false
+for _ in $(seq 1 40); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 5 \
+    "http://127.0.0.1:${GATEWAY_PORT_EXTERNAL}/actuator/health" 2>/dev/null || echo "000")
+  if [[ "$code" == "200" ]]; then
+    BACKEND_OK=true
+    break
+  fi
+  sleep 5
+done
+if [[ "$BACKEND_OK" != true ]]; then
+  echo "  ⚠ Backend indisponible (HTTP $code) — diagnostic :"
+  echo "    ./scripts/diagnose-prod.sh $ENV_FILE"
+  echo "    docker compose --env-file $ENV_FILE logs syrev-backend --tail 80"
+fi
 
 echo
 echo "▶ Recréation gateway (DNS upstream à jour)"
